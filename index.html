@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Erste-Hilfe-Trainer</title>
+<meta name="theme-color" content="#070b12">
+<meta name="description" content="Erste-Hilfe-Trainer: kurze Auffrischungs-Lektionen, Quiz und Notfall-Knopf mit Taktgeber für die Herzdruckmassage.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Erste Hilfe">
+<style>
+/* VOICE everyday learning, calm but urgent where it matters
+   IDEA a first-aid kit: clear steps, one red emergency handle
+   PICTURE animated step-by-step scenes with figures for every lesson
+   COLOUR Kompass Dark ground, accent per area, signal red only for emergencies
+   TYPE system sans + mono headings (Kompass series)
+   LAYOUT phone first: header, disclaimer, red button, bento; desktop sidebar with search */
+:root,[data-theme="dark"]{
+ --bg:#070b12;--panel:#0e1522;--panel2:#141d2e;--line:#1f2b40;--tx:#e6edf7;--mut:#8a99b3;
+ --gold:#f5b301;--cyan:#22d3ee;--green:#22c55e;--violet:#a78bfa;--red:#f43f5e;--blue:#3b82f6;--pink:#f472b6;--orange:#fb923c;
+ --sos:#e11d2e;--scene:#0a101b;--pt:#8193b5;--hp:#2bb3cf;--skin:#e0b48f;--white:#ffffff;--ink:#0a0f18;--blood:#dc2626;--water:#38bdf8;
+ --shadow:0 10px 30px rgba(0,0,0,.35);color-scheme:dark;
+}
+[data-theme="light"]{
+ --bg:#eef2f7;--panel:#ffffff;--panel2:#f2f5fa;--line:#d6deea;--tx:#0f172a;--mut:#56657f;
+ --gold:#b7860b;--cyan:#0e8fae;--green:#15803d;--violet:#7c3aed;--red:#e11d48;--blue:#2563eb;--pink:#db2777;--orange:#ea580c;
+ --sos:#d01426;--scene:#f8fafc;--pt:#7d8fae;--hp:#0e8fae;--skin:#d9a57c;--white:#ffffff;--ink:#0a0f18;--blood:#dc2626;--water:#0ea5e9;
+ --shadow:0 8px 24px rgba(15,23,42,.08);color-scheme:light;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html{min-height:100%;background:var(--bg)}
+html,body{margin:0;min-height:100vh;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+.mono{font-family:ui-monospace,"JetBrains Mono","SF Mono",Consolas,monospace}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+#app{display:flex;min-height:100vh}
+#side{display:none}
+main{flex:1;min-width:0;max-width:980px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 0 10px;background:linear-gradient(var(--bg) 78%,transparent)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1;cursor:pointer}
+.logo{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--sos);color:#fff;flex:none}
+.brand b{display:block;font-size:13px;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;color:var(--mut);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sosmini{flex:none;border:0;background:var(--sos);color:#fff;font-weight:800;border-radius:12px;height:36px;padding:0 12px;font-size:12.5px;letter-spacing:.04em;box-shadow:0 0 0 0 rgba(225,29,46,.6);animation:pulse 2.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(225,29,46,.55)}70%{box-shadow:0 0 0 10px rgba(225,29,46,0)}100%{box-shadow:0 0 0 0 rgba(225,29,46,0)}}
+@media(prefers-reduced-motion:reduce){.sosmini,.sosbig{animation:none!important}}
+.sbtn{flex:none;width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;font-size:14px}
+.theme{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px;flex:none}
+.theme button{border:0;background:none;padding:5px 7px;border-radius:9px;font-size:12px;color:var(--mut);white-space:nowrap}
+.theme button.on{background:var(--panel2);color:var(--tx);box-shadow:inset 0 0 0 1px var(--line)}
+.theme button span{display:none}
+@media(min-width:620px){.theme button span{display:inline}}
+@media(max-width:560px){.brand small{display:none}}
+@media(max-width:460px){.brand>div:last-child{display:none}header.top{gap:6px}.theme button{padding:5px 6px}}
+.warn{display:flex;gap:10px;align-items:flex-start;margin:2px 0 12px;padding:11px 13px;border-radius:14px;border:1px solid color-mix(in srgb,var(--sos) 55%,var(--line));background:color-mix(in srgb,var(--sos) 10%,var(--panel));font-size:13px;line-height:1.4}
+.warn b{color:var(--red)}
+.warn .wi{flex:none;width:26px;height:26px;border-radius:50%;background:var(--sos);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px}
+.sosbig{display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:22px;padding:18px;background:radial-gradient(120% 140% at 0% 0%,#ff4d5e,var(--sos) 55%,#9f0f1d);color:#fff;text-align:left;box-shadow:0 12px 30px rgba(225,29,46,.35);margin-bottom:14px;animation:pulse 2.4s infinite}
+.sosbig .ring{flex:none;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.16);border:3px solid rgba(255,255,255,.85);display:grid;place-items:center;font-weight:900;font-size:20px;letter-spacing:.02em}
+.sosbig b{display:block;font-size:22px;letter-spacing:.06em}
+.sosbig small{display:block;font-size:13px;opacity:.92;line-height:1.35}
+.hero{padding:2px 2px 12px}
+.hero h1{font-size:24px;line-height:1.15;margin:4px 0 6px;letter-spacing:.01em}
+.hero p{margin:0;color:var(--mut);font-size:14px}
+.kicker{font-size:11px;letter-spacing:.16em;color:var(--red);font-weight:700}
+.prog{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:12px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--orange));border-radius:6px}
+.bento{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.tile{position:relative;overflow:hidden;border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:16px;min-height:168px;text-align:left;display:flex;flex-direction:column;box-shadow:var(--shadow);transition:transform .15s}
+.tile:active{transform:scale(.98)}
+.tile.big{grid-column:span 2;min-height:150px}
+.tile::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--ac) 22%,transparent),transparent 60%);pointer-events:none}
+.tile .ico{font-size:32px;line-height:1;margin-bottom:10px}
+.tile .tag{font-size:10px;letter-spacing:.14em;color:var(--ac);font-weight:700}
+.tile h3{margin:3px 0 4px;font-size:17px;line-height:1.2}
+.tile p{margin:0;color:var(--mut);font-size:12.5px;line-height:1.4;flex:1}
+.tile .bar{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:11px;color:var(--mut)}
+.tile .bar span.t{flex:1;height:5px;border-radius:5px;background:var(--line);overflow:hidden}
+.tile .bar span.t i{display:block;height:100%;background:var(--ac)}
+.back{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:7px 12px;font-size:13px;margin:4px 0 12px}
+.ahead{border-radius:20px;padding:16px;border:1px solid var(--line);background:var(--panel);position:relative;overflow:hidden;margin-bottom:14px}
+.ahead::before{content:"";position:absolute;inset:0;background:radial-gradient(100% 120% at 100% 0%,color-mix(in srgb,var(--ac) 25%,transparent),transparent 60%)}
+.ahead *{position:relative}
+.ahead .ico{font-size:34px}
+.ahead h2{margin:6px 0 4px;font-size:21px}
+.ahead p{margin:0;color:var(--mut);font-size:13.5px}
+.list{display:grid;gap:10px}
+@media(min-width:700px){.list{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.lcard{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:12px 14px;width:100%}
+.lcard .n{font-size:10px;letter-spacing:.14em;color:var(--ac);font-weight:700}
+.lcard h4{margin:2px 0 2px;font-size:15px}
+.lcard p{margin:0;color:var(--mut);font-size:12px}
+.lcard .chk{margin-left:auto;flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);font-size:14px;color:var(--mut)}
+.lcard.seen .chk{background:var(--ac);border-color:var(--ac);color:#fff}
+.player{border:1px solid var(--line);background:var(--panel);border-radius:20px;overflow:hidden}
+.stage{position:relative;background:var(--scene);aspect-ratio:360/220}
+.stage svg{display:block;width:100%;height:100%}
+.ctrl{padding:10px 12px 12px;border-top:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:8px}
+.pbtn{border:1px solid var(--line);background:var(--panel2);border-radius:10px;min-width:38px;height:36px;padding:0 10px;font-size:13px}
+.pbtn.main{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}
+input[type=range]{flex:1;accent-color:var(--ac);min-width:60px}
+.speeds{display:flex;gap:4px}
+.speeds .pbtn{min-width:0;padding:0 8px;font-size:12px}
+.speeds .pbtn.on{background:color-mix(in srgb,var(--ac) 25%,var(--panel2));border-color:var(--ac)}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.steps button{width:36px;height:32px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);font-size:12px}
+.steps button.on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}
+.steps button.done{border-color:var(--ac)}
+.stxt{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);min-height:84px}
+.stxt .k{font-size:10.5px;letter-spacing:.14em;color:var(--ac);font-weight:700}
+.stxt p{margin:4px 0 0;font-size:15px}
+.merk{margin-top:12px;padding:12px 14px;border-radius:14px;border-left:4px solid var(--ac);background:color-mix(in srgb,var(--ac) 10%,var(--panel));font-weight:700;font-size:15px}
+.merk small{display:block;font-size:10.5px;letter-spacing:.14em;color:var(--ac);font-weight:700;margin-bottom:2px}
+.info{display:grid;gap:10px;margin-top:14px}
+@media(min-width:700px){.info{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.ibox{border-radius:16px;padding:12px 14px;border:1px solid color-mix(in srgb,var(--c) 45%,var(--line));background:color-mix(in srgb,var(--c) 9%,var(--panel))}
+.ibox b{display:block;font-size:11px;letter-spacing:.12em;color:var(--c);margin-bottom:4px}
+.ibox p{margin:0;font-size:14px}
+.nav2{display:flex;gap:10px;margin-top:16px}
+.nav2 button{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:12px;font-size:13px;text-align:left}
+.nav2 button small{display:block;color:var(--mut);font-size:11px}
+.nav2 button.r{text-align:right}
+.nav2 button:disabled{opacity:.35}
+.lh{margin:0 0 10px}
+.lh .n{font-size:11px;letter-spacing:.14em;color:var(--ac);font-weight:700}
+.lh h2{margin:3px 0 0;font-size:21px;line-height:1.2}
+.lh p{margin:2px 0 0;color:var(--mut);font-size:13px}
+.qcard{border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:16px}
+.qtop{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:8px}
+.qcard h3{margin:4px 0 12px;font-size:17px;line-height:1.35}
+.qimg{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--scene);margin-bottom:12px;aspect-ratio:360/220}
+.qimg svg{display:block;width:100%;height:100%}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:12px 13px;font-size:14.5px}
+.opt.ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 18%,var(--panel2))}
+.opt.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 16%,var(--panel2))}
+.fb{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);font-size:14px}
+.fb b.ok{color:var(--green)}.fb b.no{color:var(--red)}
+.qbtns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.qbtns button{flex:1;min-width:140px;border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:12px;font-size:14px}
+.qbtns button.main{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}
+.score{font-size:46px;font-weight:800;margin:6px 0}
+.rep{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.rep li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:10px 12px;font-size:13.5px}
+.msearch{width:100%;border:1px solid var(--line);background:var(--panel);color:var(--tx);border-radius:14px;padding:12px 14px;font:inherit;font-size:16px;margin:0 0 12px;outline:none}
+footer{margin-top:26px;color:var(--mut);font-size:11.5px;text-align:center;line-height:1.5}
+/* Notfall */
+.nf{--ac:var(--sos)}
+.nfbar{display:flex;gap:8px;align-items:stretch;margin-bottom:12px}
+.call{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;background:var(--sos);color:#fff;border-radius:16px;padding:12px;font-weight:800;font-size:18px;letter-spacing:.03em}
+.call span{font-size:28px;font-family:ui-monospace,Consolas,monospace}
+.nfexit{flex:none;border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:0 14px;font-size:13px}
+.nfcard{border:2px solid color-mix(in srgb,var(--sos) 60%,var(--line));background:var(--panel);border-radius:22px;padding:18px}
+.nfcard .k{font-size:11px;letter-spacing:.14em;color:var(--red);font-weight:800}
+.nfcard h2{margin:6px 0 8px;font-size:23px;line-height:1.2}
+.nfcard p{margin:0 0 8px;font-size:16.5px;line-height:1.45}
+.nfcard ol{margin:6px 0 4px;padding-left:22px;font-size:16px;line-height:1.5}
+.nfcard ol li{margin-bottom:6px}
+.nfbtns{display:grid;gap:10px;margin-top:14px}
+.nfbtns button{border:1px solid var(--line);background:var(--panel2);border-radius:16px;padding:16px;font-size:17px;font-weight:700;text-align:left}
+.nfbtns button.yes{background:color-mix(in srgb,var(--green) 22%,var(--panel2));border-color:var(--green)}
+.nfbtns button.no{background:color-mix(in srgb,var(--sos) 22%,var(--panel2));border-color:var(--sos)}
+.nfbtns button.go{background:var(--sos);border-color:var(--sos);color:#fff}
+.nfbtns.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.nfgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.nfgrid button{border:1px solid var(--line);background:var(--panel2);border-radius:18px;padding:14px 12px;text-align:left;min-height:96px}
+.nfgrid button i{display:block;font-style:normal;font-size:26px;margin-bottom:6px}
+.nfgrid button b{display:block;font-size:15px;line-height:1.25}
+.nfgrid button.main{grid-column:span 2;background:color-mix(in srgb,var(--sos) 20%,var(--panel2));border-color:var(--sos);min-height:0}
+.nfgrid button.wide{grid-column:span 2;min-height:0}
+.crumbs{font-size:12px;color:var(--mut);margin:0 0 8px}
+.crumbs button{border:0;background:none;color:var(--mut);text-decoration:underline;padding:0;font-size:12px}
+/* Taktgeber */
+.metro{display:grid;gap:14px;justify-items:center;text-align:center}
+.beat{width:min(62vw,240px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 35%,#ff5a69,var(--sos) 60%,#8f0d1a);color:#fff;box-shadow:0 0 0 0 rgba(225,29,46,.5);transition:transform .08s ease-out;user-select:none}
+.beat.hit{transform:scale(.9);box-shadow:0 0 0 18px rgba(225,29,46,.18)}
+.beat .cnt{font:800 64px/1 ui-monospace,Consolas,monospace}
+.beat .lab{font-size:13px;opacity:.9;margin-top:4px}
+.beat.pause{background:radial-gradient(circle at 40% 35%,#60a5fa,var(--blue) 60%,#1e3a8a)}
+.mrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%}
+.mrow button{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:10px 14px;font-size:14px}
+.mrow button.on{background:color-mix(in srgb,var(--sos) 22%,var(--panel2));border-color:var(--sos);font-weight:700}
+.mstart{width:100%;max-width:420px;border:0;border-radius:16px;padding:16px;font-size:19px;font-weight:800;background:var(--sos);color:#fff}
+.mstart.stop{background:var(--panel2);color:var(--tx);border:1px solid var(--line)}
+.bpm{width:100%;max-width:420px;display:flex;align-items:center;gap:10px;font-size:14px}
+.bpm b{font-family:ui-monospace,Consolas,monospace;font-size:18px;min-width:3.2em;text-align:right}
+.mstat{display:flex;gap:18px;justify-content:center;font-size:13px;color:var(--mut)}
+.mstat b{display:block;font:700 20px ui-monospace,Consolas,monospace;color:var(--tx)}
+.hint{font-size:14px;color:var(--mut);max-width:460px}
+.tip2{font-size:14px;text-align:left;width:100%;max-width:520px}
+.tip2 li{margin-bottom:4px}
+@media(min-width:1000px){
+ #side{display:block;width:290px;flex:none;border-right:1px solid var(--line);background:var(--panel);height:100vh;position:sticky;top:0;overflow:auto;padding:16px 14px}
+ #side input{width:100%;border:1px solid var(--line);background:var(--panel2);color:var(--tx);border-radius:12px;padding:9px 12px;font:inherit;font-size:13px;margin:10px 0 12px}
+ #side .sg{font-size:10.5px;letter-spacing:.14em;font-weight:700;margin:14px 4px 6px}
+ #side button.si{display:flex;gap:8px;width:100%;text-align:left;border:0;background:none;border-radius:10px;padding:7px 8px;font-size:13px;color:var(--tx)}
+ #side button.si:hover,#side button.si.on{background:var(--panel2)}
+ #side button.si .d{color:var(--mut);margin-left:auto}
+ main{padding:0 28px 40px}
+ .bento{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .tile.big{grid-column:span 3}
+ .sbtn{display:none}
+ .stage{aspect-ratio:auto;height:min(440px,40vw)}
+}
+</style>
+</head>
+<body>
+<div id="app">
+ <aside id="side"></aside>
+ <main>
+  <header class="top">
+   <div class="brand" onclick="go('#start')"><div class="logo"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="2" width="6" height="16" rx="1.5" fill="#fff"/><rect x="2" y="7" width="16" height="6" rx="1.5" fill="#fff"/></svg></div><div><b class="mono">ERSTE-HILFE-TRAINER</b><small>Auffrischen in kleinen Schritten</small></div></div>
+   <button class="sosmini" onclick="go('#notfall')" aria-label="Notfall">NOTFALL</button>
+   <button class="sbtn" onclick="go('#suche')" aria-label="Suche" title="Suche">🔍</button>
+   <div class="theme" id="theme" role="group" aria-label="Darstellung">
+    <button data-m="dark" title="Dunkel">☾<span> Dunkel</span></button><button data-m="light" title="Hell">☀<span> Hell</span></button><button data-m="auto" title="Automatisch">◐<span> Auto</span></button>
+   </div>
+  </header>
+  <div id="view"></div>
+  <footer>Erste-Hilfe-Trainer · Die Inhalte orientieren sich an den Leitlinien des European Resuscitation Council (ERC) 2025 und des German Resuscitation Council (GRC).<br>Diese App ersetzt keinen Erste-Hilfe-Kurs und keine ärztliche Beratung. Im Notfall immer zuerst 112 anrufen. · Stand: Dezember 2026</footer>
+ </main>
+</div>
+<script>
+"use strict";
+{
+const store={get(k,d){try{const v=localStorage.getItem("ehilfe_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("ehilfe_"+k,JSON.stringify(v))}catch(e){}}};
+const mq=window.matchMedia?matchMedia("(prefers-color-scheme: light)"):null;
+function applyTheme(){let m=store.get("theme","dark");if(!["auto","light","dark"].includes(m))m="dark";const t=m==="auto"?(mq&&mq.matches?"light":"dark"):m;document.documentElement.setAttribute("data-theme",t);
+ document.querySelectorAll("#theme button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
+ const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=t==="light"?"#eef2f7":"#070b12";}
+document.querySelectorAll("#theme button").forEach(b=>b.onclick=()=>{store.set("theme",b.dataset.m);applyTheme()});
+if(mq&&mq.addEventListener)mq.addEventListener("change",applyTheme);
+applyTheme();
+
+/* ---------- Szenen-Bausteine ---------- */
+const D=5;
+const R=(s,x,y,w,h,c,o,x2)=>Object.assign({t:"rect",s,x,y,w,h,c,o},x2||{});
+const P=(s,x,y,txt,c,x2)=>Object.assign({t:"pill",s,x,y,txt,c},x2||{});
+const T=(s,x,y,txt,c,size,x2)=>Object.assign({t:"txt",s,x,y,txt,c,size},x2||{});
+const A=(s,x1,y1,x2,y2,c,x3)=>Object.assign({t:"arrow",s,x1,y1,x2,y2,c},x3||{});
+const Ln=(s,x1,y1,x2,y2,c,x3)=>Object.assign({t:"line",s,x1,y1,x2,y2,c},x3||{});
+const C=(s,x,y,r,c,o,x2)=>Object.assign({t:"circ",s,x,y,r,c,o},x2||{});
+const E=(s,x,y,txt,size,x2)=>Object.assign({t:"emo",s,x,y,txt,size},x2||{});
+const RING=(s,x,y,r,c,x2)=>Object.assign({t:"ring",s,x,y,r,c},x2||{});
+const PATH=(s,pd,c,x2)=>Object.assign({t:"path",s,pd,c},x2||{});
+const FL=(s,pts,c,x2)=>Object.assign({t:"flow",s,pts,c},x2||{});
+const RAW=(s,svg,x2)=>Object.assign({t:"raw",s,svg},x2||{});
+const FN=(s,f,x2)=>Object.assign({t:"fn",s,f},x2||{});
+const X=(s,x,y,r,x2)=>Object.assign({t:"cross",s,x,y,r},x2||{});
+const CLOCK=(s,x,y,r,c,txt,x2)=>Object.assign({t:"clock",s,x,y,r,c,txt},x2||{});
+/* Figur: poses = {schritt: [13 Punkte]} · Gelenke: Kopf, Hals, SchulterL, EllbogenL, HandL, SchulterR, EllbogenR, HandR, Hüfte, KnieL, FußL, KnieR, FußR */
+const FIG=(s,poses,c,x2)=>Object.assign({t:"fig",s,poses,c},x2||{});
+const J={head:0,neck:1,sL:2,eL:3,hL:4,sR:5,eR:6,hR:7,hip:8,kL:9,fL:10,kR:11,fR:12};
+const UPPER=[0,1,2,3,4,5,6,7];
+
+/* Feste Posen (Seitenansicht, Boden y≈184) */
+const PT_LIE=[[58,166],[76,168],[86,168],[112,173],[138,175],[86,168],[112,173],[138,175],[182,170],[228,171],[278,173],[228,171],[278,173]];
+const PT_LEGSUP=[[58,166],[76,168],[86,168],[112,173],[138,175],[86,168],[112,173],[138,175],[182,170],[224,156],[270,146],[224,156],[270,146]];
+const HP_CPR=[[118,62],[122,77],[122,84],[118,118],[114,154],[122,84],[118,118],[114,154],[162,128],[152,182],[200,186],[152,182],[200,186]];
+const HP_KNEEL=[[150,64],[150,79],[150,86],[132,112],[112,150],[150,86],[134,114],[118,152],[164,130],[150,182],[198,186],[150,182],[198,186]];
+const HP_HEAD=[[96,98],[108,108],[112,114],[88,138],[62,154],[112,114],[90,146],[66,170],[150,138],[140,182],[190,186],[140,182],[190,186]];
+const HP_EAR=[[80,136],[96,140],[104,144],[90,158],[66,156],[104,144],[90,164],[70,172],[150,140],[140,182],[190,186],[140,182],[190,186]];
+/* stehend */
+const ST_BEND=[[132,64],[146,76],[148,82],[140,112],[150,136],[148,82],[146,114],[156,138],[176,134],[178,170],[180,206],[184,170],[188,206]];
+const ST_UP=[[150,40],[152,54],[152,60],[146,94],[150,122],[152,60],[150,94],[156,122],[160,122],[160,164],[160,206],[166,164],[166,206]];
+const HB_BLOW=[[214,46],[212,60],[212,66],[200,82],[184,84],[212,66],[214,100],[206,124],[218,126],[216,166],[214,206],[222,166],[222,206]];
+const HB_HUG=[[196,44],[192,58],[190,64],[176,90],[150,104],[190,64],[178,94],[154,106],[198,124],[196,166],[194,206],[202,166],[202,206]];
+/* von oben (Kopf oben), für die stabile Seitenlage */
+const TD0=[[180,24],[180,40],[162,46],[156,78],[152,106],[198,46],[204,78],[208,106],[180,110],[172,150],[170,192],[188,150],[190,192]];
+const TD1=[[180,24],[180,40],[162,46],[156,78],[152,106],[198,46],[230,48],[232,18],[180,110],[172,150],[170,192],[188,150],[190,192]];
+const TD2=[[180,24],[180,40],[162,46],[184,64],[196,30],[198,46],[230,48],[232,18],[180,110],[172,150],[170,192],[188,150],[190,192]];
+const TD3=[[180,24],[180,40],[162,46],[184,64],[196,30],[198,46],[230,48],[232,18],[180,110],[164,142],[176,170],[188,150],[190,192]];
+const TD4=[[204,26],[196,42],[188,48],[214,62],[214,30],[204,46],[232,50],[240,22],[196,112],[238,126],[242,170],[196,152],[194,192]];
+const TD5=[[208,22],[198,40],[188,48],[214,62],[216,30],[204,46],[232,50],[240,22],[196,112],[238,126],[242,170],[196,152],[194,192]];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const col=c=>!c?"var(--tx)":(c[0]==="#"?c:`var(--${c})`);
+const clamp=v=>v<0?0:v>1?1:v;
+const ease=p=>1-Math.pow(1-p,3);
+const seen=()=>store.get("seen",{});
+function markSeen(id){const s=seen();if(!s[id]){s[id]=1;store.set("seen",s)}}
+function go(h){if(location.hash===h)route();else location.hash=h}
+window.go=go;
+
+/* ---------- Renderer ---------- */
+function along(pts,f){let segs=[],tot=0;for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);segs.push(l);tot+=l}
+ let d=f*tot;for(let i=0;i<segs.length;i++){if(d<=segs[i]||i===segs.length-1){const k=segs[i]?Math.min(1,d/segs[i]):0;const a=pts[i],b=pts[i+1];return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]}d-=segs[i]}return[pts[0][0],pts[0][1]]}
+function pillW(t){return t.length*6+18}
+function figPose(e,t){const keys=Object.keys(e.poses).map(Number).sort((a,b)=>a-b);const k=Math.floor(t/D);let cur=keys[0];for(const q of keys)if(q<=k)cur=q;
+ const idx=keys.indexOf(cur),to=e.poses[cur];if(idx<=0)return to.map(p=>p.slice());
+ const from=e.poses[keys[idx-1]],f=ease(clamp((t-cur*D)/1.3));return to.map((p,i)=>[from[i][0]+(p[0]-from[i][0])*f,from[i][1]+(p[1]-from[i][1])*f])}
+function drawFig(pts,c,sc){const w=sc||1,L=(a,b,wd,cl)=>`<line x1="${pts[a][0].toFixed(1)}" y1="${pts[a][1].toFixed(1)}" x2="${pts[b][0].toFixed(1)}" y2="${pts[b][1].toFixed(1)}" style="stroke:${cl};stroke-width:${wd};stroke-linecap:round"/>`;
+ const seg=(list,wd)=>list.map(([a,b])=>L(a,b,wd*w+4,"var(--scene)")+L(a,b,wd*w,c)).join("");
+ return seg([[2,3],[3,4]],8)+seg([[8,9],[9,10]],11)+seg([[1,8]],20)+seg([[2,5]],12)+seg([[8,11],[11,12]],11)+seg([[5,6],[6,7]],8)+
+ `<circle cx="${pts[0][0].toFixed(1)}" cy="${pts[0][1].toFixed(1)}" r="${(11*w+2).toFixed(1)}" style="fill:var(--scene)"/><circle cx="${pts[0][0].toFixed(1)}" cy="${pts[0][1].toFixed(1)}" r="${(11*w).toFixed(1)}" style="fill:${c}"/>`}
+function drawEl(e,p,lt,op,t){
+ const c=col(e.c),o=(e.o==null?1:e.o),st=e.st?`;stroke:${col(e.st)};stroke-width:1.5`:"";const P1=ease(p);
+ switch(e.t){
+ case"rect":{let ob=P1*op;if(e.bl)ob*=(Math.floor((lt+(e.ph||0))/e.bl)%2)?1:.25;return `<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" rx="${e.r||0}" style="fill:${c};fill-opacity:${o}${st}" opacity="${ob}"/>`}
+ case"circ":return `<circle cx="${e.x}" cy="${e.y}" r="${e.r*(.6+.4*P1)}" style="fill:${c};fill-opacity:${o}${st}" opacity="${P1*op}"/>`;
+ case"line":{const x2=e.x1+(e.x2-e.x1)*P1,y2=e.y1+(e.y2-e.y1)*P1;return `<line x1="${e.x1}" y1="${e.y1}" x2="${x2}" y2="${y2}" style="stroke:${c};stroke-width:${e.w||2};stroke-linecap:round${e.dash?`;stroke-dasharray:${e.dash}`:""}" opacity="${op}"/>`}
+ case"arrow":{const x2=e.x1+(e.x2-e.x1)*P1,y2=e.y1+(e.y2-e.y1)*P1,a=Math.atan2(e.y2-e.y1,e.x2-e.x1),h=8;
+  return `<g opacity="${op}"><line x1="${e.x1}" y1="${e.y1}" x2="${x2}" y2="${y2}" style="stroke:${c};stroke-width:2.5;stroke-linecap:round"/><polygon points="${x2},${y2} ${x2-h*Math.cos(a-.5)},${y2-h*Math.sin(a-.5)} ${x2-h*Math.cos(a+.5)},${y2-h*Math.sin(a+.5)}" style="fill:${c}"/></g>`}
+ case"path":return `<path d="${e.pd}" pathLength="1" style="fill:none;stroke:${c};stroke-width:${e.w||2};stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:${1-P1}" opacity="${op}"/>`;
+ case"txt":return `<text x="${e.x}" y="${e.y}" text-anchor="${e.an||"middle"}" style="fill:${c};font-size:${e.size||10}px;font-weight:${e.b?700:500}${e.m?";font-family:ui-monospace,Consolas,monospace":""}" opacity="${P1*op}">${esc(e.txt)}</text>`;
+ case"emo":return `<text x="${e.x}" y="${e.y}" text-anchor="middle" dominant-baseline="middle" style="font-size:${e.size||16}px" opacity="${P1*op}" transform="translate(${e.x} ${e.y}) scale(${.5+.5*P1}) translate(${-e.x} ${-e.y})">${e.txt}</text>`;
+ case"pill":{const w=pillW(e.txt),s=.7+.3*P1;return `<g opacity="${P1*op}" transform="translate(${e.x} ${e.y}) scale(${s})"><rect x="${-w/2}" y="-10" width="${w}" height="20" rx="10" style="fill:${c}"/><text x="0" y="3.8" text-anchor="middle" style="fill:#fff;font-size:10.5px;font-weight:700">${esc(e.txt)}</text></g>`}
+ case"ring":{const k=(lt%1.6)/1.6;return `<circle cx="${e.x}" cy="${e.y}" r="${e.r*(.4+.6*k)}" style="fill:none;stroke:${c};stroke-width:2" opacity="${(1-k)*op*P1}"/>`}
+ case"flow":{const n=e.n||5,du=e.dur||2;let s="";for(let i=0;i<n;i++){const f=((lt/du)+i/n)%1;const[x,y]=along(e.pts,f);s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${e.r||3}" style="fill:${c}"/>`}return `<g opacity="${P1*op}">${s}</g>`}
+ case"raw":return `<g opacity="${P1*op}">${e.svg}</g>`;
+ case"fn":return `<g opacity="${P1*op}">${e.f(lt)}</g>`;
+ case"cross":return `<g opacity="${P1*op}" style="stroke:var(--red);stroke-width:4;stroke-linecap:round"><line x1="${e.x-e.r}" y1="${e.y-e.r}" x2="${e.x-e.r+2*e.r*P1}" y2="${e.y-e.r+2*e.r*P1}"/><line x1="${e.x+e.r}" y1="${e.y-e.r}" x2="${e.x+e.r-2*e.r*P1}" y2="${e.y-e.r+2*e.r*P1}"/></g>`;
+ case"clock":{const f=clamp(lt/(e.dur||3)),a=f*2*Math.PI,x2=e.x+e.r*Math.sin(a),y2=e.y-e.r*Math.cos(a),big=f>.5?1:0;
+  return `<g opacity="${P1*op}"><circle cx="${e.x}" cy="${e.y}" r="${e.r}" style="fill:var(--panel2);stroke:${c};stroke-width:2"/>${f>0.01?`<path d="M${e.x},${e.y} L${e.x},${e.y-e.r} A${e.r},${e.r} 0 ${big} 1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" style="fill:${c};fill-opacity:.35"/>`:""}<text x="${e.x}" y="${e.y+4}" text-anchor="middle" style="fill:var(--tx);font-size:11px;font-weight:700;font-family:ui-monospace,Consolas,monospace">${esc(e.txt||"")}</text></g>`}
+ case"fig":{let pts=figPose(e,t);if(e.bob&&t>=e.bob.from*D){const k=.5-.5*Math.cos(2*Math.PI*(e.bob.hz||1.83)*(t-e.bob.from*D));pts=pts.map((q,i)=>e.bob.j.includes(i)?[q[0]+(e.bob.dx||0)*k,q[1]+(e.bob.dy||0)*k]:q)}
+  return `<g opacity="${P1*op}">${drawFig(pts,c,e.sc)}</g>`}
+ }return""}
+function renderScene(els,t){let out="";for(const e of els){const start=e.s*D+(e.d||0);if(t<start)continue;const lt=t-start;const p=clamp(lt/.7);
+ let op=1;if(e.e!=null){const et=e.e*D;if(t>=et)op=clamp(1-(t-et)/.4);if(op<=0)continue}
+ out+=drawEl(e,p,lt,op,t)}return out}
+function svgWrap(inner){return `<svg viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg" role="img" style="font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif">${inner}</svg>`}
+
+/* Wiederkehrende Bilder */
+const GROUND=(s,x2)=>Ln(s,10,188,350,188,"line",Object.assign({w:3},x2||{}));
+function phone(x,y,k,label){return `<g transform="translate(${x} ${y}) scale(${k||1})"><rect x="-22" y="-40" width="44" height="80" rx="9" style="fill:var(--panel2);stroke:var(--tx);stroke-width:2.5"/><rect x="-17" y="-31" width="34" height="56" rx="3" style="fill:var(--sos)"/><text x="0" y="3" text-anchor="middle" style="fill:#fff;font-size:15px;font-weight:800;font-family:ui-monospace,Consolas,monospace">${label||"112"}</text><circle cx="0" cy="32" r="3" style="fill:var(--mut)"/></g>`}
+function aedBox(x,y,k){return `<g transform="translate(${x} ${y}) scale(${k||1})"><rect x="-34" y="-28" width="68" height="56" rx="10" style="fill:var(--green)"/><path d="M0,14 C-22,0 -20,-16 -9,-16 C-4,-16 -1,-12 0,-9 C1,-12 4,-16 9,-16 C20,-16 22,0 0,14 Z" style="fill:#fff"/><path d="M3,-12 L-4,0 L1,0 L-3,10 L6,-3 L1,-3 L5,-12 Z" style="fill:var(--green)"/></g>`}
+function torsoFront(x,y){return `<g transform="translate(${x} ${y})"><path d="M-46,-62 Q-50,-70 -36,-74 L-14,-80 Q0,-70 14,-80 L36,-74 Q50,-70 46,-62 L44,60 Q0,70 -44,60 Z" style="fill:var(--pt);fill-opacity:.55;stroke:var(--pt);stroke-width:2"/><circle cx="0" cy="-92" r="14" style="fill:var(--pt);fill-opacity:.55;stroke:var(--pt);stroke-width:2"/><line x1="0" y1="-60" x2="0" y2="0" style="stroke:var(--mut);stroke-width:1.5;stroke-dasharray:3 3"/></g>`}
+function arm(x1,y1,x2,y2,w){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:var(--skin);stroke-width:${w||22};stroke-linecap:round"/>`}
+function drop(x,y,k){return `<path transform="translate(${x} ${y}) scale(${k||1})" d="M0,-10 C5,-3 7,1 7,4 A7,7 0 0 1 -7,4 C-7,1 -5,-3 0,-10 Z" style="fill:var(--blood)"/>`}
+function flame(x,y,k){return `<g transform="translate(${x} ${y}) scale(${k||1})"><path d="M0,-30 C14,-14 18,-4 14,8 C11,18 4,22 0,22 C-4,22 -11,18 -14,8 C-17,-2 -10,-10 -4,-16 C-4,-8 0,-6 2,-8 C4,-14 2,-22 0,-30 Z" style="fill:var(--orange)"/><path d="M0,-6 C6,2 8,8 5,14 C3,18 -3,18 -5,14 C-8,8 -4,2 0,-6 Z" style="fill:var(--gold)"/></g>`}
+function tap(x,y){return `<g transform="translate(${x} ${y})"><rect x="-40" y="-10" width="56" height="16" rx="6" style="fill:var(--mut)"/><rect x="6" y="-4" width="16" height="22" rx="5" style="fill:var(--mut)"/><rect x="-26" y="-22" width="12" height="14" rx="3" style="fill:var(--mut)"/><rect x="-36" y="-28" width="32" height="8" rx="4" style="fill:var(--tx)"/></g>`}
+function chain(i,x,y,c,label,ico){return `<g transform="translate(${x} ${y})"><rect x="-30" y="-24" width="60" height="48" rx="22" style="fill:none;stroke:var(--${c});stroke-width:5"/><text x="0" y="6" text-anchor="middle" style="font-size:20px">${ico}</text></g>`}
+
+/* ---------- Bereiche ---------- */
+const AREAS=[
+ {id:"notruf",name:"Notruf & erste Schritte",icon:"📞",c:"gold",desc:"112 und die W-Fragen, Eigenschutz, Atmung prüfen und die Rettungskette."},
+ {id:"rea",name:"Wiederbelebung",icon:"❤️",c:"red",desc:"Herzdruckmassage, Beatmung 30:2, Defibrillator (AED) und Kinder."},
+ {id:"lage",name:"Bewusstlos, atmet",icon:"🛌",c:"violet",desc:"Stabile Seitenlage, richtig überwachen und Krampfanfall."},
+ {id:"blut",name:"Blutungen & Schock",icon:"🩸",c:"pink",desc:"Starke Blutung stoppen, Druckverband, Schock und Nasenbluten."},
+ {id:"brand",name:"Verbrennungen",icon:"🔥",c:"orange",desc:"Richtig kühlen, typische Fehler und brennende Kleidung."},
+ {id:"akut",name:"Akute Notfälle",icon:"⚡",c:"cyan",desc:"Verschlucken bei Erwachsenen und Babys, Schlaganfall (BE-FAST), Herzinfarkt."}
+];
+
+/* ---------- Lektionen (einzige Quelle für App, Shorts und Stimme) ---------- */
+const L=[
+/* ===== NOTRUF ===== */
+{id:"notruf112",a:"notruf",title:"Notruf 112 – die W-Fragen",sub:"Rettungsdienst und Feuerwehr in ganz Europa",
+ steps:["Die 112 erreichst du in ganz Europa kostenlos – vom Handy und vom Festnetz. Auch bei gesperrtem Bildschirm gibt es eine Notruf-Taste.",
+ "WO ist es passiert? Das ist die wichtigste Frage: Ort, Straße, Hausnummer, Stockwerk. Auf der Autobahn: Fahrtrichtung und Kilometer-Schild.",
+ "WAS ist passiert? Kurz sagen, was du siehst, zum Beispiel: „Mann bewusstlos, atmet nicht“ oder „Unfall, zwei Verletzte“.",
+ "WIE VIELE Menschen sind betroffen, und welche Verletzungen siehst du? So schickt die Leitstelle die passende Hilfe.",
+ "WARTEN auf Rückfragen! Leg nicht selbst auf – die Leitstelle beendet das Gespräch. Schalte den Lautsprecher an: Sie hilft dir am Telefon, zum Beispiel bei der Herzdruckmassage."],
+ merk:"Wo? Was? Wie viele? – dann warten auf Rückfragen.",
+ els:[RAW(0,phone(80,110,1.25)),RING(0,80,110,60,"sos"),P(0,240,60,"kostenlos","green",{e:1}),P(0,240,92,"Handy & Festnetz","blue",{e:1}),P(0,240,124,"in ganz Europa","gold",{e:1}),P(0,240,156,"auch bei Sperrbildschirm","mut",{e:1}),
+  P(1,240,44,"1  WO?","sos"),T(1,240,66,"Ort · Straße · Stockwerk","mut",10),
+  P(2,240,92,"2  WAS?","orange",{}),T(2,240,114,"„bewusstlos, atmet nicht“","mut",10),
+  P(3,240,140,"3  WIE VIELE?","gold"),T(3,240,162,"Betroffene · Verletzungen","mut",10),
+  P(4,240,190,"4  WARTEN!","green"),E(4,138,62,"🔊",22),T(4,138,86,"Lautsprecher","mut",9.5)],
+ info:{was:"112 ist die europäische Notrufnummer für Rettungsdienst und Feuerwehr. Die Polizei erreichst du unter 110.",
+ so:"Ruhig bleiben und die Fragen der Leitstelle beantworten. Das Wichtigste zuerst: WO ist der Notfall?",
+ bed:"Je genauer der Ort, desto schneller kommt Hilfe. Die Leitstelle bleibt am Telefon und sagt dir, was du tun sollst.",
+ tipp:"Viele Handys schicken beim Notruf automatisch den Standort mit. Weißt du den Ort nicht genau: Schilder, Hausnummern, Haltestellen oder auffällige Gebäude nennen."}},
+
+{id:"eigenschutz",a:"notruf",title:"Eigenschutz & Unfallstelle sichern",sub:"Erst schauen, dann helfen",
+ steps:["Erst schauen, dann handeln: Gibt es eine Gefahr für dich? Zum Beispiel Verkehr, Feuer, Strom, Gas oder Rauch.",
+ "Unfall auf der Straße: Warnblinker an und Warnweste anziehen – am besten schon, bevor du aussteigst.",
+ "Warndreieck aufstellen, mit Abstand zur Unfallstelle: in der Stadt etwa 50 m, auf der Landstraße etwa 100 m, auf der Autobahn etwa 200 m.",
+ "Einweghandschuhe aus dem Verbandkasten anziehen. Helfen ist Pflicht – aber du sollst dich nicht selbst in Lebensgefahr bringen."],
+ merk:"Warnblinker – Warnweste – Warndreieck – Handschuhe.",
+ els:[R(0,0,150,360,50,"panel2",1),Ln(0,0,175,360,175,"mut",{w:2,dash:"12 10"}),RAW(0,`<g transform="translate(250 150)"><rect x="-44" y="-30" width="88" height="24" rx="8" style="fill:var(--blue)"/><path d="M-30,-30 L-18,-46 L18,-46 L30,-30 Z" style="fill:var(--blue)"/><circle cx="-26" cy="-4" r="9" style="fill:var(--ink)"/><circle cx="26" cy="-4" r="9" style="fill:var(--ink)"/></g>`),
+  E(0,60,70,"⚠️",30,{e:1}),E(0,110,60,"🔥",24,{e:1}),E(0,150,74,"⚡",24,{e:1}),P(0,110,110,"Gefahr für dich?","sos",{e:1}),
+  R(1,203,124,12,8,"gold",1,{r:2,bl:.5}),R(1,288,124,12,8,"gold",1,{r:2,bl:.5}),E(1,90,90,"🦺",34,{e:2}),P(1,90,132,"Warnweste","orange",{e:2}),P(1,250,96,"Warnblinker","gold",{e:2}),
+  RAW(2,`<polygon points="70,168 82,146 94,168" style="fill:none;stroke:var(--red);stroke-width:4;stroke-linejoin:round"/>`),A(2,100,140,196,140,"mut"),P(2,148,124,"Abstand","mut"),
+  T(2,180,40,"Stadt ≈ 50 m · Landstraße ≈ 100 m","tx",11,{b:1,e:3}),T(2,180,58,"Autobahn ≈ 200 m","red",11,{b:1,e:3}),
+  E(3,110,70,"🧤",34),P(3,110,112,"Handschuhe","cyan"),P(3,250,70,"Hilfe ist Pflicht","green")],
+ info:{was:"Eigenschutz heißt: Du achtest zuerst auf deine eigene Sicherheit. Ein verletzter Helfer kann niemandem mehr helfen.",
+ so:"Warnblinker an, Warnweste an, Warndreieck aufstellen, Handschuhe anziehen – dann zur verletzten Person.",
+ bed:"Jeder muss Erste Hilfe leisten, soweit es zumutbar ist. Als Ersthelfer haftest du nur bei Vorsatz oder grober Fahrlässigkeit und bist gesetzlich unfallversichert.",
+ tipp:"Bei Strom im Haus: erst Sicherung raus oder Stecker ziehen. Bei Hochspannung (Bahn, Freileitung) großen Abstand halten und auf die Feuerwehr warten."}},
+
+{id:"pruefen",a:"notruf",title:"Ansprechen, rütteln, Atmung prüfen",sub:"In Sekunden erkennen, was los ist",
+ steps:["Laut ansprechen: „Hallo, hören Sie mich?“ und dabei kräftig an beiden Schultern rütteln.",
+ "Keine Reaktion? Laut um Hilfe rufen und sofort 112 anrufen – mit Lautsprecher. Bitte andere, einen Defibrillator (AED) zu holen.",
+ "Atemwege frei machen: eine Hand auf die Stirn, den Kopf vorsichtig nach hinten neigen und mit zwei Fingern das Kinn anheben.",
+ "Atmung prüfen – höchstens 10 Sekunden: Sehen (hebt sich der Brustkorb?), hören und fühlen (Atem an deiner Wange).",
+ "Keine normale Atmung oder nur Schnappatmung? Sofort mit der Herzdruckmassage beginnen. Atmet die Person normal: stabile Seitenlage."],
+ merk:"Keine Reaktion → 112. Keine normale Atmung → drücken.",
+ els:[GROUND(0),FIG(0,{0:PT_LIE},"pt"),FIG(0,{0:HP_KNEEL,2:HP_HEAD,3:HP_EAR},"hp"),
+  R(0,10,20,112,32,"gold",.15,{r:16,st:"gold",e:1}),T(0,66,41,"„Hallo?!“","gold",13,{b:1,e:1}),A(0,96,120,92,152,"gold",{e:1}),
+  RAW(1,phone(300,74,.8),{e:2}),P(1,300,132,"112 · Lautsprecher","sos",{e:2}),RAW(1,aedBox(230,70,.6),{e:2}),T(1,230,104,"AED holen","green",10,{b:1,e:2}),
+  A(2,40,148,30,166,"cyan",{e:3}),P(2,270,52,"Kopf nach hinten","cyan",{e:3}),P(2,270,80,"Kinn anheben","cyan",{e:3}),
+  RING(3,62,160,30,"cyan",{e:4}),CLOCK(3,290,70,26,"gold","10 s",{dur:5,e:4}),P(3,290,118,"sehen · hören · fühlen","gold",{e:4}),
+  P(4,260,44,"keine normale Atmung","sos"),T(4,260,68,"→ Herzdruckmassage","red",11,{b:1}),P(4,260,98,"atmet normal","green"),T(4,260,122,"→ stabile Seitenlage","green",11,{b:1})],
+ info:{was:"So erkennst du in wenigen Sekunden, ob jemand bewusstlos ist und ob er normal atmet.",
+ so:"Ansprechen und rütteln → 112 → Kopf überstrecken → höchstens 10 Sekunden Atmung prüfen.",
+ bed:"Wer nicht reagiert und nicht normal atmet, hat wahrscheinlich einen Kreislaufstillstand. Dann zählt jede Minute.",
+ tipp:"Schnappatmung – seltene, schnappende oder röchelnde Atemzüge – ist KEINE normale Atmung. Im Zweifel: drücken!"}},
+
+{id:"rettungskette",a:"notruf",title:"Die Rettungskette",sub:"Jedes Glied zählt – das erste bist du",
+ steps:["Die Rettungskette zeigt, wie Hilfe Hand in Hand geht. Jedes Glied ist wichtig – und das erste Glied bist du.",
+ "Glied 1 – Sofortmaßnahmen: Eigenschutz, Unfallstelle sichern und lebensrettende Hilfe wie Herzdruckmassage oder Blutung stoppen.",
+ "Glied 2 – Notruf 112. Oft gleichzeitig mit Glied 1: Einer hilft, ein anderer ruft an.",
+ "Glied 3 – Weitere Erste Hilfe: zudecken, beruhigen, bei der Person bleiben, bis der Rettungsdienst kommt.",
+ "Glied 4 und 5 – Rettungsdienst und Krankenhaus übernehmen. Ohne die ersten drei Glieder kommen sie oft zu spät."],
+ merk:"Das erste Glied der Rettungskette bist du.",
+ els:[...[["gold","🦺","Sofort"],["sos","📞","112"],["violet","🤝","Betreuen"],["blue","🚑","Rettungs­dienst"],["green","🏥","Klinik"]].flatMap(([c,ic,lab],i)=>{const x=40+i*70,s=i===0?1:i===1?2:i===2?3:4;return[RAW(s,chain(i,x,110,c,lab,ic)),T(s,x,152,lab.replace("­",""),c==="sos"?"red":c,10,{b:1})]}),
+  P(0,40,62,"DU","gold"),T(0,180,196,"Hilfe Hand in Hand","mut",11)],
+ info:{was:"Die Rettungskette beschreibt die Schritte vom Notfall bis zur Behandlung im Krankenhaus.",
+ so:"Sofortmaßnahmen → Notruf → weitere Erste Hilfe → Rettungsdienst → Krankenhaus.",
+ bed:"Der Rettungsdienst braucht im Schnitt einige Minuten bis zum Einsatzort. Diese Zeit überbrückst du.",
+ tipp:"Kein Notfall, aber du brauchst nachts oder am Wochenende einen Arzt? Ärztlicher Bereitschaftsdienst: 116 117."}},
+
+/* ===== WIEDERBELEBUNG ===== */
+{id:"hdm",a:"rea",title:"Herzdruckmassage",sub:"Fest und schnell drücken – das rettet Leben",
+ steps:["Die Person liegt auf dem Rücken auf hartem Untergrund, am besten auf dem Boden. Knie dich seitlich neben ihren Brustkorb.",
+ "Druckpunkt: Mitte des Brustkorbs. Einen Handballen dorthin legen, die zweite Hand darauf, Finger verschränken.",
+ "Arme gestreckt, Schultern senkrecht über den Händen. Drücke mit dem Gewicht deines Oberkörpers.",
+ "Tief drücken: 5 bis 6 cm. Schnell drücken: 100 bis 120 Mal pro Minute. Nach jedem Druck den Brustkorb ganz entlasten.",
+ "Nicht aufhören, bis der Rettungsdienst übernimmt, ein AED dich anleitet oder die Person normal atmet. Zu zweit: etwa alle 2 Minuten abwechseln."],
+ merk:"Mitte Brustkorb · 5–6 cm · 100–120 pro Minute.",
+ els:[GROUND(0),FIG(0,{0:PT_LIE},"pt"),FIG(0,{0:HP_KNEEL,2:HP_CPR},"hp",{bob:{from:2,j:UPPER,dy:7,hz:1.83}}),
+  P(0,270,50,"harter Boden","mut",{e:1}),P(0,270,80,"seitlich knien","hp",{e:1}),
+  RAW(1,torsoFront(290,118),{e:2}),C(1,290,96,8,"sos",1,{e:2}),RING(1,290,96,20,"sos",{e:2}),P(1,290,196,"Mitte Brustkorb","sos",{e:2}),
+  Ln(2,122,40,122,150,"gold",{w:1.5,dash:"4 4",e:3}),P(2,270,56,"Arme gestreckt","gold",{e:3}),P(2,270,86,"Schultern über Händen","gold",{e:3}),
+  P(3,270,56,"5–6 cm tief","sos",{e:4}),P(3,270,86,"100–120 / Minute","sos",{e:4}),P(3,270,116,"ganz entlasten","blue",{e:4}),A(3,96,120,96,146,"sos",{e:4}),
+  P(4,270,56,"nicht aufhören","sos"),P(4,270,86,"alle 2 Min. wechseln","violet")],
+ info:{was:"Die Herzdruckmassage pumpt Blut ins Gehirn, wenn das Herz stillsteht. Ohne sie wird das Gehirn schon nach wenigen Minuten geschädigt.",
+ so:"Mitte Brustkorb · 5–6 cm tief · 100–120 pro Minute · ganz entlasten · möglichst ohne Pausen.",
+ bed:"Mit sofortiger Herzdruckmassage durch Ersthelfer verdoppeln bis verdreifachen sich die Überlebenschancen. Du kannst nichts schlimmer machen.",
+ tipp:"Takt zum Mitsummen: „Stayin’ Alive“ (Bee Gees) liegt bei etwa 100 Schlägen pro Minute. Oder nutze den Taktgeber hinter dem roten Notfall-Knopf."}},
+
+{id:"beatmung",a:"rea",title:"Beatmung 30:2",sub:"Wenn du es gelernt hast – sonst nur drücken",
+ steps:["Hast du es gelernt und traust es dir zu: nach 30 Mal Drücken 2 Mal beatmen. Wenn nicht: einfach durchgehend drücken. Das ist viel besser als nichts.",
+ "Kopf nach hinten neigen, Kinn anheben und die Nase mit Daumen und Zeigefinger zuhalten.",
+ "Normal einatmen, die Lippen dicht um den Mund der Person legen und etwa 1 Sekunde lang ausatmen, bis sich ihr Brustkorb hebt.",
+ "Zweite Beatmung, dann sofort weiter drücken. Für beide Beatmungen höchstens 10 Sekunden Pause."],
+ merk:"30 × drücken, 2 × beatmen – oder nur drücken.",
+ els:[FN(0,lt=>{let o="";const k=Math.min(32,Math.floor(lt*1.83*1.2));for(let i=0;i<30;i++){const x=24+(i%15)*20,y=60+Math.floor(i/15)*26;o+=`<rect x="${x}" y="${y}" width="14" height="18" rx="4" style="fill:${i<k?"var(--sos)":"var(--panel2)"};stroke:var(--line)"/>`}
+   for(let j=0;j<2;j++){const on=k>30+j;o+=`<circle cx="${144+j*40}" cy="148" r="14" style="fill:${on?"var(--blue)":"var(--panel2)"};stroke:var(--blue);stroke-width:2"/>`}
+   return o+`<text x="180" y="40" text-anchor="middle" style="fill:var(--tx);font-size:13px;font-weight:800;font-family:ui-monospace,Consolas,monospace">${Math.min(30,k)} / 30</text>`},{e:1}),
+  T(0,90,188,"30 × drücken","red",11,{b:1,e:1}),T(0,270,188,"2 × beatmen","blue",11,{b:1,e:1}),
+  RAW(1,`<g transform="translate(150 120)"><circle r="56" style="fill:var(--pt);fill-opacity:.55;stroke:var(--pt);stroke-width:2"/><ellipse cx="-4" cy="26" rx="16" ry="7" style="fill:var(--scene)"/><path d="M-6,-18 Q0,4 6,-18" style="fill:none;stroke:var(--scene);stroke-width:4"/></g>`),
+  RAW(1,`<g><line x1="96" y1="96" x2="132" y2="100" style="stroke:var(--skin);stroke-width:12;stroke-linecap:round"/><line x1="96" y1="112" x2="134" y2="108" style="stroke:var(--skin);stroke-width:12;stroke-linecap:round"/></g>`),P(1,280,70,"Nase zuhalten","cyan"),P(1,280,100,"Kinn anheben","cyan"),
+  FL(2,[[300,40],[230,90],[160,146]],"blue",{n:6,dur:1.2,r:4,e:3}),P(2,280,140,"≈ 1 Sekunde","blue",{e:3}),P(2,280,170,"Brustkorb hebt sich","green",{e:3}),
+  FL(3,[[300,40],[230,90],[160,146]],"blue",{n:6,dur:1.2,r:4}),P(3,280,140,"2. Beatmung","blue"),P(3,280,170,"max. 10 s Pause","sos")],
+ info:{was:"Bei der Beatmung bläst du deine Ausatemluft in die Lunge der Person. Sie enthält noch genug Sauerstoff.",
+ so:"30 Mal drücken → Kopf überstrecken, Nase zu → 2 Mal je etwa 1 Sekunde beatmen → weiter drücken.",
+ bed:"Bei Erwachsenen ist die Herzdruckmassage das Wichtigste. Beatmung hilft zusätzlich – besonders bei Kindern, Ertrinken oder Ersticken.",
+ tipp:"Ein Beatmungstuch aus dem Verbandkasten oder am Schlüsselbund schützt dich. Hebt sich der Brustkorb nicht: Kopf besser überstrecken, aber nicht länger als 10 Sekunden versuchen."}},
+
+{id:"aed",a:"rea",title:"Defibrillator (AED) benutzen",sub:"Das Gerät sagt dir jeden Schritt",
+ steps:["Ein AED hängt an vielen öffentlichen Orten – grünes Schild mit Herz und Blitz. Jemand soll ihn holen, du drückst weiter.",
+ "AED einschalten: Das Gerät spricht mit dir und sagt jeden Schritt an.",
+ "Oberkörper frei machen und die Klebe-Elektroden aufkleben wie auf dem Bild: rechts unter dem Schlüsselbein und links seitlich unter der Achsel.",
+ "Analyse: Niemand berührt die Person! Sagt das Gerät „Schock empfohlen“: Schock-Taste drücken. Manche Geräte lösen selbst aus.",
+ "Danach sofort weiter drücken und den Anweisungen folgen. Den AED angeschlossen und eingeschaltet lassen."],
+ merk:"Einschalten und tun, was der AED sagt.",
+ els:[RAW(0,aedBox(90,100,1.4)),T(0,90,160,"AED","green",14,{b:1,m:1}),P(0,250,70,"Herz + Blitz","green",{e:1}),P(0,250,100,"Bahnhof · Rathaus · Sporthalle","mut",{e:1}),
+  RING(1,90,100,56,"green",{e:2}),P(1,250,70,"einschalten","green",{e:2}),E(1,250,110,"🔊",30,{e:2}),
+  RAW(2,torsoFront(250,124)),R(2,212,58,26,34,"white",1,{r:5,st:"mut"}),R(2,276,104,26,34,"white",1,{r:5,st:"mut",d:.5}),T(2,225,80,"1","ink",12,{b:1}),T(2,289,126,"2","ink",12,{b:1,d:.5}),
+  P(3,100,190,"Niemand berührt!","sos",{e:4}),RAW(3,`<path d="M250,64 L238,94 L250,94 L240,124 L266,86 L254,86 L264,64 Z" style="fill:var(--gold)"/>`,{e:4}),
+  P(4,100,190,"weiter drücken","sos")],
+ info:{was:"Ein AED (Automatisierter Externer Defibrillator) erkennt gefährliches Kammerflimmern und gibt einen Stromstoß, der das Herz wieder in seinen Takt bringen kann.",
+ so:"Einschalten – zuhören – Elektroden kleben – niemand berührt – Schock auslösen, wenn das Gerät es sagt – weiter drücken.",
+ bed:"Du kannst nichts falsch machen: Der AED gibt nur einen Schock, wenn er wirklich nötig ist.",
+ tipp:"Achte im Alltag auf das grüne AED-Schild – an Bahnhöfen, in Banken, Rathäusern, Sporthallen. In vielen Regionen gibt es außerdem Ersthelfer-Apps, die geschulte Helfer in der Nähe alarmieren."}},
+
+{id:"kinder",a:"rea",title:"Wiederbelebung bei Kindern",sub:"Etwas anders – aber Hauptsache, du hilfst",
+ steps:["Bei Kindern ist meist Sauerstoffmangel der Grund, zum Beispiel nach Verschlucken oder Ertrinken. Deshalb sind Beatmungen hier besonders wichtig.",
+ "Hast du es gelernt: zuerst 5 Beatmungen. Beim Baby deckst du mit deinem Mund Mund und Nase gleichzeitig ab.",
+ "Drücken in der Mitte des Brustkorbs, etwa ein Drittel der Brustkorbtiefe. Kind: mit einer Hand. Baby: mit zwei Fingern. Tempo 100 bis 120 pro Minute.",
+ "Danach 15 Mal drücken, 2 Mal beatmen. Kennst du nur die Methode für Erwachsene mit 30:2: Mach sie! Nichts tun ist der einzige Fehler.",
+ "112 mit Lautsprecher sofort anrufen und dabei helfen. Ohne Handy: erst etwa 1 Minute helfen, dann Hilfe holen."],
+ merk:"5 Beatmungen, dann 15:2 – oder 30:2. Hauptsache helfen.",
+ els:[GROUND(0),FIG(0,{0:PT_LIE.map(([x,y])=>[60+(x-60)*.6,188-(188-y)*.6])},"pt",{sc:.65}),E(0,250,90,"🫁",34,{e:1}),P(0,250,136,"Sauerstoff fehlt","blue",{e:1}),
+  P(1,250,60,"5 Beatmungen","blue",{e:2}),T(1,250,86,"Baby: Mund + Nase","mut",10.5,{e:2}),FL(1,[[280,110],[200,140],[100,170]],"blue",{n:5,dur:1.2,r:3.5,e:2}),
+  P(2,250,50,"⅓ der Brustkorbtiefe","sos",{e:3}),T(2,250,80,"Kind: 1 Hand","tx",11,{b:1,e:3}),T(2,250,100,"Baby: 2 Finger","tx",11,{b:1,e:3}),T(2,250,124,"100–120 / Minute","red",11,{b:1,e:3}),A(2,96,140,96,164,"sos",{e:3}),
+  T(3,250,80,"15 : 2","sos",30,{b:1,m:1,e:4}),T(3,250,110,"oder 30 : 2 – auch richtig","mut",10.5,{e:4}),
+  RAW(4,phone(250,96,.8)),P(4,250,154,"Lautsprecher an","sos")],
+ info:{was:"Kinder haben selten ein krankes Herz. Meist hört das Herz auf zu schlagen, weil zu wenig Sauerstoff da ist.",
+ so:"5 Beatmungen → 15 Mal drücken (⅓ der Brustkorbtiefe) → 2 Mal beatmen → weiter im Wechsel.",
+ bed:"Die Methode für Erwachsene ist bei Kindern immer noch viel besser als gar nichts. Die Angst, etwas falsch zu machen, ist unbegründet.",
+ tipp:"Kinder-Notfallkurse bieten viele Hilfsorganisationen an, oft speziell für Eltern und Großeltern. Dort übst du an Puppen in Baby- und Kindergröße."}},
+
+/* ===== BEWUSSTLOS, ATMET ===== */
+{id:"seitenlage",a:"lage",title:"Stabile Seitenlage",sub:"Bewusstlos, aber normale Atmung",
+ steps:["Knie dich seitlich neben die Person. Lege den Arm auf deiner Seite angewinkelt nach oben, die Handfläche zeigt nach oben.",
+ "Greife den anderen Arm am Handgelenk, lege ihn über die Brust und den Handrücken an die Wange der Person. Hand dort festhalten.",
+ "Mit der anderen Hand das entfernte Bein am Oberschenkel greifen und das Knie beugen.",
+ "Die Person am Bein zu dir herüber auf die Seite ziehen. Das obere Bein so ausrichten, dass Hüfte und Knie rechtwinklig gebeugt sind.",
+ "Kopf vorsichtig nach hinten neigen und den Mund leicht öffnen. Der Mund ist der tiefste Punkt – so kann Flüssigkeit abfließen.",
+ "112 anrufen, falls noch nicht geschehen. Zudecken und die Atmung ständig prüfen."],
+ merk:"Bewusstlos + atmet normal = stabile Seitenlage + 112.",
+ els:[R(0,100,6,160,206,"panel2",.5,{r:16}),FIG(0,{0:TD0,1:TD1,2:TD2,3:TD3,4:TD4,5:TD5},"pt",{d:0}),P(0,312,110,"Helfer","hp"),A(0,312,96,262,96,"hp",{e:1}),
+  P(0,58,30,"Arm hoch","violet",{e:1,d:.8}),P(1,58,30,"Hand an die Wange","violet",{e:2,d:.8}),P(2,58,30,"Knie beugen","violet",{e:3,d:.8}),
+  A(3,150,130,214,130,"violet",{e:4}),P(3,58,30,"herüberziehen","violet",{e:4,d:.8}),P(3,58,200,"Hüfte & Knie 90°","violet",{e:4,d:1.4}),
+  P(4,58,30,"Kopf nach hinten","violet",{e:5,d:.8}),P(4,58,60,"Mund öffnen","violet",{e:5,d:1.2}),RING(4,212,22,20,"cyan",{e:5}),
+  RAW(5,phone(60,120,.6)),P(5,60,170,"112","sos"),RING(5,200,70,40,"cyan"),P(5,312,200,"Atmung prüfen","cyan")],
+ info:{was:"Die stabile Seitenlage hält die Atemwege frei, wenn jemand bewusstlos ist, aber normal atmet. Erbrochenes oder Blut kann aus dem Mund abfließen.",
+ so:"Arm hoch – Hand an die Wange – Knie beugen – herüberziehen – Kopf nach hinten, Mund auf.",
+ bed:"In Rückenlage kann die Zunge nach hinten fallen oder die Person an Erbrochenem ersticken. Die Seitenlage verhindert das.",
+ tipp:"Es muss nicht perfekt aussehen. Wichtig ist nur: Die Person liegt stabil auf der Seite, und der Mund ist der tiefste Punkt. Schwangere am besten auf die linke Seite legen."}},
+
+{id:"ueberwachen",a:"lage",title:"Nach der Seitenlage: überwachen",sub:"Nicht allein lassen",
+ steps:["Bleib bei der Person und decke sie zu – auch von unten, zum Beispiel mit der Rettungsdecke aus dem Verbandkasten. Wichtig ist, sie ganz einzuwickeln, das Gesicht bleibt frei.",
+ "Prüfe die Atmung regelmäßig, etwa jede Minute: Hebt und senkt sich der Brustkorb? Spürst du Atem?",
+ "Atmet die Person nicht mehr normal: auf den Rücken drehen und sofort mit der Herzdruckmassage beginnen.",
+ "Rettungsdienst einweisen: Jemand wartet an der Straße, macht Licht an und öffnet die Haustür."],
+ merk:"Nicht allein lassen – Atmung immer wieder prüfen.",
+ els:[GROUND(0),FIG(0,{0:PT_LIE},"pt",{e:2}),R(0,70,150,220,28,"gold",.55,{r:12,e:2,d:.6}),P(0,250,60,"zudecken","gold",{e:1}),
+  RING(1,90,150,34,"cyan",{e:2}),CLOCK(1,280,70,26,"cyan","1 min",{dur:5,e:2}),P(1,280,120,"Atmung prüfen","cyan",{e:2}),
+  FIG(2,{2:PT_LIE},"pt"),FIG(2,{2:HP_CPR},"hp",{bob:{from:2,j:UPPER,dy:7,hz:1.83},d:.4}),P(2,270,56,"atmet nicht mehr?","sos",{e:3}),P(2,270,86,"→ drücken","sos",{e:3}),
+  E(3,290,80,"🚑",34),P(3,290,124,"einweisen","blue"),E(3,230,70,"💡",22),E(3,330,70,"🚪",22)],
+ info:{was:"Auch wer in der Seitenlage liegt, ist noch in Gefahr: Die Atmung kann jederzeit aussetzen.",
+ so:"Zudecken, bei der Person bleiben, etwa jede Minute die Atmung prüfen, mit ihr sprechen.",
+ bed:"Hört die Atmung auf und du merkst es rechtzeitig, kannst du sofort mit der Herzdruckmassage beginnen.",
+ tipp:"Sprich ruhig mit der Person, auch wenn sie nicht antwortet. Manche Bewusstlose nehmen Stimmen wahr."}},
+
+{id:"krampf",a:"lage",title:"Krampfanfall",sub:"Schützen, nicht festhalten",
+ steps:["Bei einem Krampfanfall zuckt oft der ganze Körper, die Person reagiert nicht. Das sieht schlimm aus, hört aber meist nach 1 bis 3 Minuten von selbst auf.",
+ "Schützen: harte oder spitze Gegenstände wegräumen und den Kopf polstern, zum Beispiel mit einer Jacke. Auf die Uhr schauen und die Dauer merken.",
+ "Nicht festhalten und nichts in den Mund stecken – auch keinen Beißkeil.",
+ "Nach dem Anfall: Atmung prüfen, stabile Seitenlage und bei der Person bleiben. 112 rufen – besonders wenn der Anfall länger als 5 Minuten dauert, wieder anfängt oder es der erste ist."],
+ merk:"Schützen, nicht festhalten, Zeit merken.",
+ els:[GROUND(0),FN(0,lt=>{const j=Math.sin(lt*22)*3;return drawFig(PT_LIE.map(([x,y],i)=>[x+(i%2?j:-j)*.5,y+(i%3?j:-j)*.6]),"var(--pt)")},{e:1}),P(0,250,60,"1–3 Minuten","violet",{e:1}),
+  FIG(1,{1:PT_LIE},"pt"),R(1,32,174,50,12,"gold",.8,{r:6}),T(1,57,204,"Polster","gold",10,{b:1}),CLOCK(1,290,70,26,"violet","Zeit",{dur:5,e:2}),X(1,230,140,12,{e:2}),E(1,230,140,"🪑",24,{e:2}),
+  X(2,250,64,22,{e:3}),E(2,250,64,"✋",28,{e:3}),P(2,250,108,"nicht festhalten","sos",{e:3}),P(2,250,136,"nichts in den Mund","sos",{e:3}),
+  P(3,260,56,"Atmung prüfen","cyan"),P(3,260,86,"Seitenlage","violet"),P(3,260,116,"> 5 Min. → 112","sos")],
+ info:{was:"Bei einem Krampfanfall senden Nervenzellen im Gehirn plötzlich ungeordnete Signale. Häufige Ursachen sind Epilepsie, Fieber bei Kleinkindern oder Unterzuckerung.",
+ so:"Umgebung sichern, Kopf polstern, Dauer merken – danach Seitenlage und Atmung prüfen.",
+ bed:"Festhalten kann Verletzungen verursachen. Gegenstände im Mund können Zähne brechen oder die Atemwege blockieren.",
+ tipp:"Nach dem Anfall ist die Person oft lange müde und verwirrt. Bleib bei ihr, sprich ruhig und schirme sie vor Neugierigen ab."}},
+
+/* ===== BLUTUNGEN ===== */
+{id:"blutung",a:"blut",title:"Starke Blutung stoppen",sub:"Drücken, drücken, drücken",
+ steps:["Eine starke Blutung ist lebensgefährlich – hier zählt jede Sekunde. Zieh dir Handschuhe an, wenn welche da sind.",
+ "Sofort fest auf die Wunde drücken – mit einer Wundauflage, einem sauberen Tuch oder notfalls mit der bloßen Hand.",
+ "Die Person hinlegen lassen und 112 anrufen – oder andere anrufen lassen, damit du weiter drücken kannst.",
+ "Weiter drücken, bis Hilfe da ist oder ein Druckverband sitzt. Blutet es durch: mehr Material darauflegen, das alte nicht wegnehmen."],
+ merk:"Starke Blutung: sofort fest draufdrücken.",
+ els:[RAW(0,arm(30,130,320,118,34)),C(0,180,124,7,"blood",1),FN(0,lt=>{let o="";for(let i=0;i<4;i++){const f=((lt*.8)+i/4)%1;o+=drop(180+(i%2?6:-6),134+f*50,.9)}return o},{e:2}),E(0,290,56,"🧤",30,{e:1}),P(0,180,40,"jede Sekunde zählt","sos",{e:1}),
+  R(1,160,108,40,30,"white",1,{r:5,st:"mut"}),RAW(1,`<g><ellipse cx="180" cy="100" rx="30" ry="16" style="fill:var(--skin);stroke:var(--scene);stroke-width:3"/><rect x="160" y="70" width="40" height="22" rx="10" style="fill:var(--skin);stroke:var(--scene);stroke-width:3"/></g>`),A(1,180,40,180,64,"sos"),P(1,90,40,"fest drücken","sos"),
+  RAW(2,phone(300,66,.6),{e:3}),P(2,300,108,"112","sos",{e:3}),P(2,90,190,"hinlegen","pink",{e:3}),
+  R(3,158,104,44,36,"white",1,{r:5,st:"mut"}),P(3,280,190,"weiter drücken","sos"),P(3,90,190,"nichts wegnehmen","pink")],
+ info:{was:"Eine starke Blutung erkennst du daran, dass viel Blut schnell austritt, spritzt oder pulsiert oder sich eine Blutlache bildet.",
+ so:"Handschuhe → fest auf die Wunde drücken → hinlegen → 112 → weiter drücken.",
+ bed:"Ein Erwachsener hat nur etwa 5 bis 6 Liter Blut. Verliert er schnell viel davon, droht ein lebensgefährlicher Schock.",
+ tipp:"Den Arm hochzuhalten reicht nicht – entscheidend ist der Druck. An Arm oder Bein, wenn Drücken nicht hilft: Abbinden mit einem Tourniquet ist der letzte Schritt. Das lernst du im Kurs."}},
+
+{id:"druckverband",a:"blut",title:"Druckverband anlegen",sub:"Für stark blutende Wunden an Arm oder Bein",
+ steps:["Wundauflage des Verbandpäckchens auf die Wunde legen und die Binde 2 bis 3 Mal um den Arm wickeln.",
+ "Ein Druckpolster direkt über der Wunde auflegen – zum Beispiel ein zweites, noch verpacktes Verbandpäckchen.",
+ "Fest weiterwickeln, sodass das Polster Druck auf die Wunde macht. Das Ende einstecken oder verknoten.",
+ "Prüfen: Finger dahinter dürfen nicht blau oder kalt werden. Blutet es durch: einen zweiten Druckverband darüber anlegen."],
+ merk:"Wundauflage – Druckpolster – fest wickeln.",
+ els:[RAW(0,arm(30,120,330,120,34)),C(0,170,120,6,"blood",1,{e:1}),R(0,152,104,36,32,"white",1,{r:4,st:"mut"}),
+  FN(0,lt=>{let o="";const n=Math.min(3,Math.floor(lt*1.2)+1);for(let i=0;i<n;i++)o+=`<rect x="${140+i*6}" y="100" width="12" height="40" rx="3" style="fill:var(--white);stroke:var(--mut)"/>`;return o}),P(0,170,60,"Wundauflage + 2–3 Wicklungen","pink",{e:1}),
+  R(1,150,80,44,22,"blue",1,{r:6,st:"white"}),T(1,172,95,"Polster","white",9.5,{b:1}),A(1,172,48,172,74,"sos",{e:2}),P(1,250,40,"Druckpolster","blue",{e:2}),
+  FN(2,lt=>{let o="";const n=Math.min(6,Math.floor(lt*1.6)+1);for(let i=0;i<n;i++)o+=`<rect x="${128+i*10}" y="78" width="14" height="64" rx="4" style="fill:var(--white);stroke:var(--mut)"/>`;return o}),P(2,250,40,"fest wickeln","pink",{e:3}),
+  E(3,310,120,"✋",30),P(3,300,70,"nicht blau, nicht kalt","cyan"),P(3,120,190,"durchgeblutet? 2. Verband","pink")],
+ info:{was:"Ein Druckverband drückt dauerhaft auf die Wunde und stoppt so die Blutung, ohne dass du mit der Hand weiter drücken musst.",
+ so:"Wundauflage drauf, 2–3 Mal wickeln, Druckpolster drauf, fest weiterwickeln, Ende sichern.",
+ bed:"Mit dem Druckverband hast du die Hände frei – zum Beispiel für den Notruf oder um die Person zu betreuen.",
+ tipp:"Prüfe im Auto, ob dein Verbandkasten vollständig ist. Die Verbandstoffe haben ein Haltbarkeitsdatum – abgelaufene Teile ersetzen."}},
+
+{id:"schock",a:"blut",title:"Schock erkennen",sub:"Zu wenig Blut im Kreislauf",
+ steps:["Schock bedeutet: Im Kreislauf ist zu wenig Blut, zum Beispiel nach einer starken Blutung. Das ist lebensgefährlich.",
+ "Zeichen: blasse Haut, kalter Schweiß, Frieren, schneller Puls, Unruhe oder Angst.",
+ "So hilfst du: Blutung stoppen, 112 anrufen, die Person hinlegen. Ohne Verletzung an Beinen, Becken oder Bauch: Beine etwas hochlegen.",
+ "Zudecken, beruhigen, nichts zu essen oder zu trinken geben und die Person nicht allein lassen."],
+ merk:"Blass, kalt, schnell – hinlegen, zudecken, 112.",
+ els:[GROUND(0),FIG(0,{0:PT_LIE,2:PT_LEGSUP},"pt"),E(0,250,70,"🩸",30,{e:1}),P(0,250,110,"zu wenig Blut","pink",{e:1}),
+  P(1,90,40,"blass","mut",{e:2}),P(1,180,40,"kalter Schweiß","cyan",{e:2,d:.3}),P(1,280,40,"friert","blue",{e:2,d:.6}),P(1,120,72,"Puls schnell","sos",{e:2,d:.9}),P(1,240,72,"unruhig, ängstlich","violet",{e:2,d:1.2}),
+  R(2,240,158,60,18,"gold",.8,{r:5}),A(2,300,120,300,148,"pink",{e:3}),P(2,90,60,"Beine hoch","pink",{e:3}),T(2,90,84,"nur ohne Verletzung","mut",10,{e:3}),
+  R(3,70,150,220,26,"gold",.5,{r:12}),P(3,110,60,"zudecken","gold"),P(3,250,60,"nichts trinken","sos"),P(3,180,92,"nicht allein lassen","pink")],
+ info:{was:"Beim Schock reicht das Blut im Kreislauf nicht mehr, um alle Organe zu versorgen. Der Körper schickt das Blut nur noch zu Herz, Lunge und Gehirn.",
+ so:"Ursache beheben (Blutung stoppen), 112, flach hinlegen, Beine leicht hoch, zudecken, beruhigen.",
+ bed:"Ein Schock kann sich langsam verschlimmern. Wer früh die Zeichen erkennt, gewinnt wertvolle Zeit.",
+ tipp:"Bei Atemnot, Brustschmerz oder Verletzungen an Beinen und Becken die Beine NICHT hochlegen. Atemnot: Oberkörper eher erhöht lagern."}},
+
+{id:"nase",a:"blut",title:"Nasenbluten",sub:"Kopf nach vorne – nicht in den Nacken",
+ steps:["Hinsetzen und den Kopf nach VORNE beugen – nicht in den Nacken legen, sonst läuft Blut in den Magen und das kann Übelkeit auslösen.",
+ "Die weichen Nasenflügel mit Daumen und Zeigefinger fest zusammendrücken – 10 bis 15 Minuten lang, ohne zwischendurch loszulassen.",
+ "Ein kaltes, nasses Tuch im Nacken kann zusätzlich helfen. Blut ausspucken, nicht schlucken.",
+ "Hört es nach etwa 20 Minuten nicht auf, kommt es nach einem Schlag auf den Kopf oder nimmt die Person Blutverdünner: ärztlich abklären, bei starker Blutung 112."],
+ merk:"Kopf vor, Nase zu, 10–15 Minuten.",
+ els:[RAW(0,`<g transform="translate(150 118)"><circle r="48" style="fill:var(--pt);fill-opacity:.6;stroke:var(--pt);stroke-width:2"/><path d="M-46,-6 L-62,10 L-44,16 Z" style="fill:var(--pt)"/><rect x="-14" y="44" width="30" height="50" rx="10" style="fill:var(--pt);fill-opacity:.6"/></g>`),
+  FN(0,lt=>drop(92,150+((lt*.7)%1)*30,.8)),A(0,210,70,170,58,"green"),P(0,270,56,"Kopf nach vorne","green"),X(0,290,120,14,{e:1}),T(0,290,154,"nicht in den Nacken","red",10,{b:1,e:1}),
+  RAW(1,`<g><line x1="40" y1="96" x2="86" y2="124" style="stroke:var(--skin);stroke-width:12;stroke-linecap:round"/><line x1="44" y1="120" x2="88" y2="132" style="stroke:var(--skin);stroke-width:12;stroke-linecap:round"/></g>`),CLOCK(1,290,120,28,"pink","10–15'",{dur:5,e:2}),P(1,290,170,"fest zudrücken","pink",{e:2}),
+  E(2,200,64,"🧊",24,{e:3}),P(2,290,120,"kalt in den Nacken","cyan",{e:3}),P(2,290,150,"Blut ausspucken","pink",{e:3}),
+  P(3,290,100,"> 20 Minuten?","sos"),P(3,290,130,"Blutverdünner?","sos"),P(3,290,160,"→ Arzt / 112","sos")],
+ info:{was:"Nasenbluten kommt meist aus kleinen Gefäßen vorne in der Nase und ist in der Regel harmlos.",
+ so:"Hinsetzen, Kopf nach vorne, Nasenflügel 10–15 Minuten fest zudrücken, Blut ausspucken.",
+ bed:"Den Kopf in den Nacken zu legen ist ein alter Fehler: Das Blut läuft dann in den Rachen und wird verschluckt.",
+ tipp:"Nach dem Nasenbluten einige Stunden nicht schnäuzen, nicht heiß duschen und nicht schwer heben – sonst geht es leicht wieder los."}},
+
+/* ===== VERBRENNUNGEN ===== */
+{id:"kuehlen",a:"brand",title:"Verbrennungen kühlen",sub:"Leitungswasser – kein Eis",
+ steps:["Erst die Ursache stoppen: Flammen löschen, heiße Flüssigkeit oder Gegenstände weg, bei Strom den Strom abschalten.",
+ "Sofort kühlen: mit fließendem, kühlem Leitungswasser – nicht eiskalt, kein Eis. Die ERC-Leitlinien empfehlen etwa 20 Minuten.",
+ "Vorsicht vor Unterkühlung: Bei großen Verbrennungen und bei kleinen Kindern nur die Wunde kühlen und den Körper warm halten. Große Flächen, Gesicht, Hände oder Genitalbereich: 112.",
+ "Danach locker und keimfrei abdecken, zum Beispiel mit einem Verbandtuch oder Frischhaltefolie (lose auflegen, nicht fest um Arme oder Beine wickeln). Ringe und Uhren abnehmen, bevor es anschwillt."],
+ merk:"Kühlen mit Leitungswasser – nicht mit Eis.",
+ els:[RAW(0,flame(90,110,1.5),{e:1}),X(0,90,110,26,{e:1,d:1.2}),P(0,240,90,"Ursache stoppen","orange",{e:1}),
+  RAW(1,tap(120,40)),FL(1,[[128,60],[128,110]],"water",{n:6,dur:.8,r:3.5}),RAW(1,arm(40,124,250,124,30)),R(1,112,112,32,24,"sos",.55,{r:8}),CLOCK(1,300,80,28,"water","20'",{dur:5,e:2}),P(1,300,132,"kühl, nicht eiskalt","water",{e:2}),
+  E(2,300,70,"🥶",30,{e:3}),P(2,300,112,"Unterkühlung vermeiden","blue",{e:3}),P(2,300,142,"groß? → 112","sos",{e:3}),
+  R(3,104,104,48,40,"white",.85,{r:6,st:"mut"}),P(3,300,90,"locker abdecken","green"),E(3,300,140,"💍",24),X(3,300,140,16)],
+ info:{was:"Verbrennungen entstehen durch Hitze, Feuer, heiße Flüssigkeiten (Verbrühung), Strom oder Chemikalien.",
+ so:"Ursache stoppen → sofort mit kühlem Leitungswasser kühlen → keimfrei und locker abdecken → bei größeren Verbrennungen 112.",
+ bed:"Frühes Kühlen lindert Schmerzen und kann verhindern, dass die Verbrennung tiefer geht.",
+ tipp:"Als Faustregel: Die Handfläche der verletzten Person entspricht etwa 1 % ihrer Körperoberfläche. Bei Kindern ist schon eine kleinere Fläche gefährlich."}},
+
+{id:"nie",a:"brand",title:"Was du bei Verbrennungen nie tun solltest",sub:"Hausmittel schaden mehr, als sie helfen",
+ steps:["Keine Hausmittel: kein Mehl, keine Butter, kein Öl, keine Zahnpasta. Sie verschmutzen die Wunde und halten die Hitze fest.",
+ "Blasen nicht aufstechen – sie schützen die Wunde vor Keimen.",
+ "Eingebrannte Kleidung nicht abreißen. Lose Kleidung vorsichtig entfernen, festklebende Stellen drumherum abschneiden.",
+ "Kein Eis und kein Eiswasser – die Kälte schädigt die Haut zusätzlich und kann zu Unterkühlung führen."],
+ merk:"Keine Hausmittel, Blasen zu lassen, kein Eis.",
+ els:[...[["🧈",70],["🫒",150],["🪥",230],["🌾",310]].flatMap(([ic,x],i)=>[E(0,x,80,ic,30,{d:.3*i}),X(0,x,80,20,{d:.3*i+.4})]),T(0,180,130,"Butter · Öl · Zahnpasta · Mehl","mut",10.5,{b:1}),
+  RAW(1,`<g><ellipse cx="80" cy="180" rx="26" ry="14" style="fill:var(--skin)"/><ellipse cx="80" cy="172" rx="12" ry="8" style="fill:var(--white);fill-opacity:.7;stroke:var(--mut)"/></g>`),E(1,116,166,"📌",18),X(1,116,166,12),T(1,80,208,"Blasen lassen","orange",10,{b:1}),
+  E(2,180,178,"👕",28),E(2,206,168,"✂️",18),T(2,180,208,"drumherum schneiden","orange",10,{b:1}),
+  E(3,290,176,"🧊",26),X(3,290,176,16),T(3,290,208,"kein Eis","orange",10,{b:1})],
+ info:{was:"Viele alte Hausmittel gegen Verbrennungen sind falsch und gefährlich.",
+ so:"Nur Wasser zum Kühlen, dann keimfrei abdecken. Alles andere macht der Arzt.",
+ bed:"Fett und Pulver müssen im Krankenhaus mühsam und schmerzhaft aus der Wunde entfernt werden – und erhöhen das Risiko einer Infektion.",
+ tipp:"Für kleine Verbrennungen im Haushalt eignet sich ein sauberes, feuchtes Tuch nach dem Kühlen. Spezielle Brandwunden-Gels gibt es in der Apotheke."}},
+
+{id:"kleidung",a:"brand",title:"Brennende Kleidung",sub:"Stopp – hinlegen – wälzen",
+ steps:["Brennt die Kleidung einer Person: Sie soll nicht wegrennen. Laufen facht das Feuer zusätzlich an.",
+ "Stopp – hinlegen – wälzen: Auf den Boden legen, Gesicht mit den Händen schützen und sich hin und her rollen.",
+ "Flammen ersticken: mit einer Decke oder Jacke zudecken (möglichst keine Kunstfaser) oder mit Wasser löschen. Einen Feuerlöscher nur mit Abstand und nicht ins Gesicht.",
+ "Danach: die Verbrennung kühlen, 112 anrufen, die Person zudecken und beruhigen."],
+ merk:"Nicht rennen: Stopp – hinlegen – wälzen.",
+ els:[FIG(0,{0:ST_UP},"pt",{e:2}),RAW(0,flame(170,100,.9),{e:2}),X(0,260,80,20,{e:1}),E(0,260,80,"🏃",30,{e:1}),P(0,260,124,"nicht rennen","sos",{e:1}),
+  P(1,90,40,"Stopp","sos",{e:2}),P(1,170,40,"hinlegen","orange",{e:2,d:.5}),P(1,260,40,"wälzen","gold",{e:2,d:1}),
+  GROUND(2),FN(2,lt=>{const r=(lt*120)%360;return `<g transform="translate(180 168) rotate(${Math.sin(lt*3)*12})"><rect x="-80" y="-12" width="160" height="24" rx="12" style="fill:var(--pt)"/><circle cx="-92" cy="0" r="12" style="fill:var(--pt)"/></g>`}),R(2,90,140,180,30,"red",.55,{r:10,d:.6}),P(2,180,60,"Decke drüber","red",{e:3}),
+  RAW(3,tap(80,60)),FL(3,[[88,80],[88,130]],"water",{n:5,dur:.8,r:3}),RAW(3,phone(300,90,.6)),P(3,300,136,"112","sos")],
+ info:{was:"Brennt Kleidung, kann das Feuer innerhalb von Sekunden schwere Verbrennungen verursachen.",
+ so:"Person stoppen, auf den Boden legen und rollen lassen, Flammen mit Decke oder Wasser ersticken, kühlen, 112.",
+ bed:"Wer rennt, bringt mehr Sauerstoff an die Flammen. Beim Liegen steigen die Flammen nicht mehr ins Gesicht.",
+ tipp:"Fettbrand in der Küche nie mit Wasser löschen – Deckel drauf, Herd aus. Wasser lässt brennendes Fett explosionsartig hochschießen."}},
+
+/* ===== AKUTE NOTFÄLLE ===== */
+{id:"verschlucken",a:"akut",title:"Verschlucken bei Erwachsenen",sub:"Husten – Rückenschläge – Oberbauch-Stöße",
+ steps:["Jemand hat sich verschluckt und hustet kräftig? Zum Weiterhusten auffordern. Nicht auf den Rücken klopfen, solange er gut hustet.",
+ "Kann die Person nicht mehr husten, sprechen oder atmen: Oberkörper nach vorne beugen und bis zu 5 kräftige Schläge mit dem Handballen zwischen die Schulterblätter geben.",
+ "Hilft das nicht: bis zu 5 Oberbauch-Stöße (Heimlich-Griff). Hinter die Person stellen, Faust zwischen Nabel und Brustbein, andere Hand darüber und kräftig nach innen-oben ziehen.",
+ "Immer abwechselnd: 5 Schläge, 5 Stöße. Ist das Hindernis nicht heraus: 112 anrufen.",
+ "Wird die Person bewusstlos: vorsichtig hinlegen, 112, Herzdruckmassage beginnen. Nach Oberbauch-Stößen immer ärztlich untersuchen lassen."],
+ merk:"Husten → 5 Rückenschläge → 5 Oberbauch-Stöße.",
+ els:[GROUND(0),FIG(0,{0:ST_UP,1:ST_BEND},"pt",{e:4}),P(0,280,50,"husten lassen","green",{e:1}),T(0,104,52,"„hust!“","green",12,{b:1,e:1}),
+  FIG(1,{1:HB_BLOW,2:HB_HUG},"hp",{e:4,bob:{from:1,j:[3,4],dx:-6,dy:4,hz:1}}),P(1,290,50,"bis zu 5 Schläge","cyan",{e:2}),T(1,290,72,"zwischen die Schulterblätter","mut",10,{e:2}),
+  P(2,290,50,"bis zu 5 Stöße","cyan",{e:3}),T(2,290,72,"nach innen-oben","mut",10,{e:3}),A(2,120,112,140,96,"sos",{e:3}),
+  T(3,290,60,"5 ⇄ 5","cyan",28,{b:1,m:1,e:4}),RAW(3,phone(290,130,.55),{e:4}),
+  FIG(4,{4:PT_LIE},"pt"),FIG(4,{4:HP_CPR},"hp",{bob:{from:4,j:UPPER,dy:7,hz:1.83},d:.4}),P(4,270,56,"bewusstlos → 112","sos"),P(4,270,86,"→ drücken","sos")],
+ info:{was:"Beim Verschlucken blockiert ein Fremdkörper – oft ein Stück Essen – die Atemwege ganz oder teilweise.",
+ so:"Hustet die Person: husten lassen. Kein Husten mehr: bis zu 5 Rückenschläge, dann bis zu 5 Oberbauch-Stöße, abwechselnd. Bewusstlos: Herzdruckmassage.",
+ bed:"Ein vollständiger Verschluss der Atemwege ist innerhalb weniger Minuten lebensbedrohlich. Rasches Handeln rettet Leben.",
+ tipp:"Ein Warnzeichen: Die Person greift sich an den Hals, kann nicht sprechen und läuft blau an. Frag direkt: „Haben Sie sich verschluckt?“"}},
+
+{id:"baby",a:"akut",title:"Verschlucken bei Babys",sub:"Rückenschläge und Brustkorb-Stöße – nie Heimlich",
+ steps:["Ein Baby unter 1 Jahr kann nicht mehr husten oder schreien und läuft blau an? Sofort handeln.",
+ "Baby bäuchlings auf deinen Unterarm legen, der Kopf ist tiefer als der Körper. Den Kopf am Unterkiefer stützen. Bis zu 5 Schläge zwischen die Schulterblätter.",
+ "Hilft das nicht: Baby auf den Rücken drehen, Kopf weiter tief. Bis zu 5 Brustkorb-Stöße mit zwei Fingern in der Mitte des Brustkorbs.",
+ "Abwechselnd 5 Schläge und 5 Stöße. 112 anrufen. Bei Babys niemals den Oberbauch-Griff (Heimlich)!"],
+ merk:"Baby: Rückenschläge und Brustkorb-Stöße – nie Heimlich.",
+ els:[E(0,120,110,"👶",64,{e:1}),P(0,260,80,"kein Husten","sos",{e:1}),P(0,260,110,"kein Schreien","sos",{e:1}),P(0,260,140,"blau","blue",{e:1}),
+  RAW(1,`<g transform="rotate(-12 170 130)">${arm(60,140,280,140,30)}<rect x="110" y="106" width="110" height="28" rx="14" style="fill:var(--pt)"/><circle cx="96" cy="124" r="18" style="fill:var(--pt)"/></g>`,{e:2}),
+  FN(1,lt=>{const k=.5-.5*Math.cos(lt*2*Math.PI);return `<g transform="translate(${190} ${60+k*18})"><ellipse rx="20" ry="13" style="fill:var(--skin)"/></g>`},{e:2}),P(1,290,50,"bis zu 5 Schläge","cyan",{e:2}),P(1,290,190,"Kopf tief","cyan",{e:2}),
+  RAW(2,`<g transform="rotate(-8 170 140)">${arm(60,160,280,160,30)}<rect x="110" y="122" width="110" height="28" rx="14" style="fill:var(--pt)"/><circle cx="96" cy="140" r="18" style="fill:var(--pt)"/></g>`,{e:3}),
+  FN(2,lt=>{const k=.5-.5*Math.cos(lt*2*Math.PI*1.2);return `<g transform="translate(160 ${86+k*12})"><line x1="0" y1="-30" x2="0" y2="20" style="stroke:var(--skin);stroke-width:9;stroke-linecap:round"/><line x1="12" y1="-30" x2="12" y2="20" style="stroke:var(--skin);stroke-width:9;stroke-linecap:round"/></g>`},{e:3}),P(2,290,50,"bis zu 5 Stöße","cyan",{e:3}),T(2,290,74,"2 Finger, Mitte Brustkorb","mut",10,{e:3}),
+  T(3,120,100,"5 ⇄ 5","cyan",30,{b:1,m:1}),RAW(3,phone(120,160,.45)),X(3,270,100,28),T(3,270,104,"Heimlich","tx",12,{b:1}),T(3,270,150,"bei Babys verboten","red",10.5,{b:1})],
+ info:{was:"Babys stecken alles in den Mund. Kleine Teile wie Nüsse, Trauben oder Spielzeugteile können die Atemwege blockieren.",
+ so:"Bäuchlings auf den Unterarm, Kopf tief: 5 Rückenschläge. Auf den Rücken: 5 Brustkorb-Stöße mit 2 Fingern. Abwechselnd, 112.",
+ bed:"Der Oberbauch-Griff kann bei Babys die Leber und andere Organe verletzen. Deshalb gibt es diese eigene Technik.",
+ tipp:"Wird das Baby bewusstlos: 112 und Wiederbelebung für Babys – erst 5 Beatmungen über Mund und Nase, dann 15 Mal drücken, 2 Mal beatmen."}},
+
+{id:"befast",a:"akut",title:"Schlaganfall: BE-FAST",sub:"Ein Zeichen reicht – sofort 112",
+ steps:["B wie Balance: Plötzlich Schwindel, Gangunsicherheit oder Gleichgewichtsstörung?",
+ "E wie Eyes (Augen): Plötzlich Sehstörung, Doppelbilder oder auf einem Auge nichts mehr sehen?",
+ "F wie Face (Gesicht): Bitte die Person zu lächeln. Hängt ein Mundwinkel herab?",
+ "A wie Arms (Arme): Beide Arme nach vorne strecken, Handflächen nach oben. Sinkt ein Arm ab oder dreht sich?",
+ "S wie Speech (Sprache): Einen einfachen Satz nachsprechen lassen. Klingt es verwaschen, undeutlich oder fehlen Wörter?",
+ "T wie Time (Zeit): Schon EIN Zeichen reicht – sofort 112! Merke dir die Uhrzeit, wann es angefangen hat."],
+ merk:"Ein Zeichen reicht: 112 und Uhrzeit merken.",
+ els:[...[["B","⚖️"],["E","👁️"],["F","🙂"],["A","💪"],["S","💬"],["T","⏱️"]].flatMap(([ch,ic],i)=>{const x=30+i*60;return[R(i,x-24,30,48,56,i===5?"sos":"cyan",i===5?.9:.18,{r:12,st:i===5?"sos":"cyan"}),T(i,x,68,ch,i===5?"white":"cyan",28,{b:1,m:1}),E(i,x,112,ic,24)]}),
+  T(0,180,170,"Gleichgewicht weg?","tx",13,{b:1,e:1}),T(1,180,170,"plötzliche Sehstörung?","tx",13,{b:1,e:2}),
+  RAW(2,`<g transform="translate(180 168)"><circle r="26" style="fill:var(--pt);fill-opacity:.6"/><circle cx="-9" cy="-6" r="3" style="fill:var(--ink)"/><circle cx="9" cy="-6" r="3" style="fill:var(--ink)"/><path d="M-12,8 Q0,14 12,14" style="fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round"/></g>`,{e:3}),T(2,260,172,"hängt?","red",12,{b:1,e:3}),
+  FN(3,lt=>{const k=Math.min(1,lt/3);return `<g><line x1="120" y1="160" x2="200" y2="160" style="stroke:var(--skin);stroke-width:10;stroke-linecap:round"/><line x1="120" y1="186" x2="200" y2="${186+k*16}" style="stroke:var(--skin);stroke-width:10;stroke-linecap:round"/></g>`},{e:4}),T(3,262,190,"sinkt ab?","red",12,{b:1,e:4}),
+  T(4,180,170,"„Heute ist schönes Wetter.“","tx",12,{b:1,e:5}),T(4,180,192,"verwaschen? undeutlich?","red",11,{b:1,e:5}),
+  RAW(5,phone(110,170,.45)),T(5,230,170,"112 + Uhrzeit","red",15,{b:1})],
+ info:{was:"Bei einem Schlaganfall wird ein Teil des Gehirns nicht mehr mit Blut versorgt – durch ein Blutgerinnsel oder eine Blutung im Gehirn.",
+ so:"Mit BE-FAST prüfen: Balance, Augen, Gesicht, Arme, Sprache. Ein Zeichen reicht für den Notruf.",
+ bed:"„Zeit ist Hirn“: Jede Minute sterben Nervenzellen. In einer Schlaganfall-Station (Stroke Unit) lässt sich früh oft viel retten.",
+ tipp:"Nichts zu essen oder zu trinken geben – das Schlucken kann gestört sein. Oberkörper leicht erhöht lagern, beruhigen. Bewusstlos: Atmung prüfen, Seitenlage."}},
+
+{id:"herz",a:"akut",title:"Herzinfarkt erkennen",sub:"Brustschmerz ernst nehmen",
+ steps:["Typisch: starker Druck, Enge oder Schmerz in der Brust, länger als 5 Minuten. Oft strahlt er aus in Arm, Hals, Kiefer, Rücken oder Oberbauch.",
+ "Weitere Zeichen: Atemnot, kalter Schweiß, Übelkeit, Todesangst. Bei Frauen, älteren Menschen und Menschen mit Diabetes oft untypisch – zum Beispiel nur Übelkeit oder Rückenschmerzen.",
+ "Sofort 112 anrufen – nicht selbst ins Krankenhaus fahren!",
+ "Oberkörper hoch lagern, enge Kleidung öffnen, beruhigen, nicht allein lassen. Wird die Person bewusstlos und atmet nicht normal: Herzdruckmassage."],
+ merk:"Brustschmerz über 5 Minuten: sofort 112.",
+ els:[RAW(0,torsoFront(120,124)),FN(0,lt=>{const k=1+.12*Math.sin(lt*6);return `<g transform="translate(130 96) scale(${k})"><path d="M0,14 C-22,0 -20,-16 -9,-16 C-4,-16 -1,-12 0,-9 C1,-12 4,-16 9,-16 C20,-16 22,0 0,14 Z" style="fill:var(--sos)"/></g>`}),
+  A(0,148,90,186,62,"sos",{e:1,d:.6}),A(0,130,110,176,150,"sos",{e:1,d:.9}),P(0,270,50,"Arm · Hals · Kiefer","sos",{e:1}),P(0,270,80,"Rücken · Oberbauch","sos",{e:1}),P(0,270,120,"> 5 Minuten","sos",{e:1}),
+  P(1,270,50,"Atemnot","blue",{e:2}),P(1,270,80,"kalter Schweiß","cyan",{e:2}),P(1,270,110,"Übelkeit","green",{e:2}),P(1,270,140,"Frauen oft untypisch","violet",{e:2}),
+  RAW(2,phone(270,100,.8),{e:3}),X(2,330,170,12,{e:3}),E(2,330,170,"🚗",22,{e:3}),
+  P(3,270,50,"Oberkörper hoch","cyan"),P(3,270,80,"Kleidung öffnen","cyan"),P(3,270,110,"nicht allein lassen","cyan")],
+ info:{was:"Beim Herzinfarkt verstopft ein Herzkranzgefäß. Ein Teil des Herzmuskels bekommt keinen Sauerstoff mehr.",
+ so:"Zeichen erkennen → sofort 112 → Oberkörper hoch, Kleidung öffnen, beruhigen → bei Kreislaufstillstand drücken.",
+ bed:"Ein Herzinfarkt kann jederzeit in einen Kreislaufstillstand übergehen. Je schneller die Behandlung beginnt, desto mehr Herzmuskel bleibt erhalten.",
+ tipp:"Medikamente – auch Aspirin – nur nach Rücksprache mit der Leitstelle oder einem Arzt geben. Lieber einmal zu oft 112 als einmal zu wenig."}}
+];
+const lesson=id=>L.find(l=>l.id===id);
+const area=id=>AREAS.find(a=>a.id===id);
+
+/* ---------- Quizfragen ---------- */
+const Q=[
+ {q:"Welche Nummer wählst du in Deutschland für Rettungsdienst und Feuerwehr?",o:["112","110","116 117","19222"],a:0,x:"112 ist die europaweite Notrufnummer. 110 ist die Polizei, 116 117 der ärztliche Bereitschaftsdienst.",l:"notruf112"},
+ {q:"Welche Frage ist beim Notruf am wichtigsten?",o:["Wo ist es passiert?","Wer ruft an?","Wie alt ist die Person?","Welche Krankenkasse?"],a:0,x:"Ohne Ort kann keine Hilfe kommen. Deshalb zuerst: WO?",l:"notruf112"},
+ {q:"Wer beendet das Notruf-Gespräch?",o:["Die Leitstelle","Du, sobald alles gesagt ist","Egal","Nach genau einer Minute automatisch"],a:0,x:"Warten auf Rückfragen! Die Leitstelle legt auf – oft leitet sie dich noch an.",l:"notruf112"},
+ {q:"Wie weit stellst du das Warndreieck auf der Autobahn etwa auf?",o:["ca. 200 m","ca. 20 m","ca. 50 m","ca. 1 km"],a:0,x:"Stadt etwa 50 m, Landstraße etwa 100 m, Autobahn etwa 200 m vor der Unfallstelle.",l:"eigenschutz"},
+ {q:"Was kommt bei einem Unfall zuerst?",o:["Eigenschutz","Verband anlegen","Fotos machen","Person sofort wegtragen"],a:0,x:"Erst schauen, dann helfen: Warnblinker, Warnweste, Warndreieck.",l:"eigenschutz"},
+ {q:"Eine Person reagiert nicht auf Ansprechen und Rütteln. Was tust du laut Leitlinien 2025 als Nächstes?",o:["Um Hilfe rufen und 112 anrufen","Erst 5 Minuten abwarten","Wasser ins Gesicht","Nach Hause bringen"],a:0,x:"Keine Reaktion → sofort Hilfe rufen und 112 – am besten mit Lautsprecher. Dann Atmung prüfen.",l:"pruefen"},
+ {q:"Wie lange prüfst du die Atmung höchstens?",o:["10 Sekunden","1 Minute","3 Sekunden","30 Sekunden"],a:0,x:"Höchstens 10 Sekunden sehen, hören, fühlen – sonst verlierst du wertvolle Zeit.",l:"pruefen"},
+ {q:"Seltene, schnappende Atemzüge (Schnappatmung) bedeuten …",o:["keine normale Atmung – drücken!","alles in Ordnung","Person schläft","Seitenlage reicht"],a:0,x:"Schnappatmung ist ein Zeichen für Kreislaufstillstand. Sofort Herzdruckmassage.",l:"pruefen"},
+ {q:"Wo ist der Druckpunkt für die Herzdruckmassage bei Erwachsenen?",o:["Mitte des Brustkorbs","Linke Brustseite","Oberbauch","Unter dem Hals"],a:0,x:"Mitte des Brustkorbs – die untere Hälfte des Brustbeins.",l:"hdm"},
+ {q:"Wie tief drückst du bei Erwachsenen?",o:["5 bis 6 cm","1 bis 2 cm","10 cm","so leicht wie möglich"],a:0,x:"5–6 cm tief, nach jedem Druck den Brustkorb ganz entlasten.",l:"hdm"},
+ {q:"Welches Tempo ist richtig?",o:["100 bis 120 pro Minute","60 pro Minute","150 bis 180 pro Minute","30 pro Minute"],a:0,x:"100–120 Mal pro Minute – etwa 2 Mal pro Sekunde.",l:"hdm"},
+ {q:"Rechnen: Du drückst 110 Mal pro Minute. Wie oft drückst du in 30 Sekunden?",o:["55","30","110","220"],a:0,x:"110 : 2 = 55 Drücke in einer halben Minute.",l:"hdm"},
+ {q:"Rechnen: Wie viele Drücke machst du bei 30:2 in drei Durchgängen?",o:["90","60","32","96"],a:0,x:"3 × 30 = 90 Drücke (dazwischen je 2 Beatmungen).",l:"beatmung"},
+ {q:"Du hast Beatmen nie gelernt. Was tust du bei einer leblosen erwachsenen Person?",o:["Durchgehend drücken","Gar nichts","Nur beatmen","Nur 112 und warten"],a:0,x:"Nur drücken ist viel besser als nichts. Die Leitstelle hilft dir am Telefon.",l:"beatmung"},
+ {q:"Wie lange dauert eine Beatmung etwa?",o:["etwa 1 Sekunde","5 Sekunden","so lange wie möglich","0,1 Sekunden"],a:0,x:"Etwa 1 Sekunde, bis sich der Brustkorb hebt. Beide Beatmungen zusammen höchstens 10 Sekunden.",l:"beatmung"},
+ {q:"Was tust du, während der AED die Herzrhythmus-Analyse macht?",o:["Niemand berührt die Person","Weiter drücken","Person schütteln","Elektroden abziehen"],a:0,x:"Während Analyse und Schock darf niemand die Person berühren.",l:"aed"},
+ {q:"Wohin kommen die AED-Elektroden bei Erwachsenen?",o:["Rechts unter das Schlüsselbein und links seitlich unter die Achsel","Beide auf den Bauch","Auf den Rücken","Auf die Arme"],a:0,x:"So wie auf dem Bild der Elektroden – das Gerät zeigt es dir auch.",l:"aed"},
+ {q:"Kann man mit einem AED etwas falsch machen?",o:["Nein, er schockt nur, wenn es nötig ist","Ja, man kann Gesunde schocken","Nur Ärzte dürfen ihn benutzen","Ja, wenn man ihn einschaltet"],a:0,x:"Der AED analysiert selbst. Jeder darf und soll ihn benutzen.",l:"aed"},
+ {q:"Womit beginnst du die Wiederbelebung bei Kindern, wenn du es gelernt hast?",o:["5 Beatmungen","30 Drücke","Rückenschläge","Seitenlage"],a:0,x:"Bei Kindern ist meist Sauerstoffmangel der Grund – deshalb zuerst 5 Beatmungen.",l:"kinder"},
+ {q:"Wie drückst du bei einem Baby?",o:["Mit zwei Fingern","Mit beiden Händen","Mit der Faust","Gar nicht"],a:0,x:"Baby: 2 Finger in der Mitte des Brustkorbs, etwa ⅓ der Brustkorbtiefe.",l:"kinder"},
+ {q:"Eine Person ist bewusstlos, atmet aber normal. Was tust du?",o:["Stabile Seitenlage und 112","Herzdruckmassage","Aufsetzen","Beine hochlegen und gehen"],a:0,x:"Bewusstlos + normale Atmung = stabile Seitenlage + 112.",l:"seitenlage"},
+ {q:"Was ist bei der stabilen Seitenlage der tiefste Punkt?",o:["Der Mund","Die Füße","Der Bauch","Die Hüfte"],a:0,x:"Der Mund ist der tiefste Punkt, damit Blut oder Erbrochenes abfließen kann.",l:"seitenlage"},
+ {q:"Wie oft prüfst du bei einer Person in Seitenlage die Atmung?",o:["Regelmäßig, etwa jede Minute","Gar nicht mehr","Einmal pro Stunde","Nur wenn sie hustet"],a:0,x:"Die Atmung kann jederzeit aussetzen – dann sofort Herzdruckmassage.",l:"ueberwachen"},
+ {q:"Was solltest du bei einem Krampfanfall NICHT tun?",o:["Festhalten oder etwas in den Mund stecken","Kopf polstern","Gegenstände wegräumen","Zeit merken"],a:0,x:"Nicht festhalten, nichts in den Mund – nur schützen und die Zeit merken.",l:"krampf"},
+ {q:"Ab wann rufst du bei einem Krampfanfall auf jeden Fall 112?",o:["Wenn er länger als 5 Minuten dauert","Nie","Erst nach 30 Minuten","Nur bei Kindern"],a:0,x:"Länger als 5 Minuten, wiederholt oder erster Anfall: 112.",l:"krampf"},
+ {q:"Was ist bei einer starken Blutung das Wichtigste?",o:["Sofort fest auf die Wunde drücken","Arm hochhalten und warten","Wunde auswaschen","Pflaster drauf"],a:0,x:"Druck stoppt die Blutung. Hochhalten allein reicht nicht.",l:"blutung"},
+ {q:"Der Verband ist durchgeblutet. Was tust du?",o:["Weiteres Material darauflegen und weiter drücken","Alles abnehmen und neu anfangen","Nichts mehr tun","Wunde trocken tupfen"],a:0,x:"Nicht wegnehmen – mehr Material drauf und weiter Druck machen.",l:"blutung"},
+ {q:"Was gehört bei einem Druckverband direkt über die Wunde?",o:["Ein Druckpolster","Ein Kühlakku","Ein Pflaster","Nichts"],a:0,x:"Wundauflage, dann Druckpolster (z. B. verpacktes Verbandpäckchen), dann fest wickeln.",l:"druckverband"},
+ {q:"Welche Zeichen passen zu einem Schock?",o:["Blass, kalter Schweiß, schneller Puls","Rote Wangen, warm, ruhiger Puls","Hunger","Juckreiz"],a:0,x:"Blasse, kalte, schweißige Haut, Frieren, schneller Puls, Unruhe.",l:"schock"},
+ {q:"Darf eine Person im Schock etwas trinken?",o:["Nein","Ja, Kaffee","Ja, Alkohol zum Aufwärmen","Ja, viel Wasser"],a:0,x:"Nichts zu essen oder zu trinken – eine Operation könnte nötig werden.",l:"schock"},
+ {q:"Nasenbluten: Wie hältst du den Kopf?",o:["Nach vorne gebeugt","In den Nacken","Seitlich","Nach unten zwischen die Knie"],a:0,x:"Kopf nach vorne, sonst läuft Blut in den Magen.",l:"nase"},
+ {q:"Womit kühlst du eine Verbrennung?",o:["Mit kühlem Leitungswasser","Mit Eiswürfeln","Mit Butter","Mit Mehl"],a:0,x:"Kühles, fließendes Leitungswasser – kein Eis, keine Hausmittel.",l:"kuehlen"},
+ {q:"Wie lange empfehlen die ERC-Leitlinien etwa zu kühlen?",o:["etwa 20 Minuten","10 Sekunden","2 Stunden","gar nicht"],a:0,x:"Etwa 20 Minuten – bei großen Flächen und Kindern auf Unterkühlung achten.",l:"kuehlen"},
+ {q:"Rechnen: Die Handfläche entspricht etwa 1 % der Körperoberfläche. Eine Verbrennung ist so groß wie 9 Handflächen. Wie viel Prozent sind das?",o:["etwa 9 %","etwa 1 %","etwa 90 %","etwa 0,9 %"],a:0,x:"9 × 1 % = 9 % – das ist eine große Verbrennung: 112!",l:"kuehlen"},
+ {q:"Was machst du mit Brandblasen?",o:["Nicht aufstechen","Aufstechen","Mit Salz einreiben","Abschneiden"],a:0,x:"Blasen schützen vor Keimen – zu lassen.",l:"nie"},
+ {q:"Die Kleidung einer Person brennt. Was soll sie tun?",o:["Stopp – hinlegen – wälzen","Weglaufen","Arme schwenken","Kleidung anbehalten und stehen bleiben"],a:0,x:"Rennen facht das Feuer an. Hinlegen und rollen erstickt die Flammen.",l:"kleidung"},
+ {q:"Eine Person hat sich verschluckt und hustet kräftig. Was tust du?",o:["Zum Husten auffordern","Sofort auf den Rücken schlagen","Heimlich-Griff","Wasser geben"],a:0,x:"Solange jemand gut hustet: husten lassen und dabeibleiben.",l:"verschlucken"},
+ {q:"Verschlucken, kein Husten mehr möglich: Was machst du zuerst?",o:["Bis zu 5 Schläge zwischen die Schulterblätter","Herzdruckmassage","Abwarten","Trinken lassen"],a:0,x:"Erst bis zu 5 Rückenschläge, dann bis zu 5 Oberbauch-Stöße – abwechselnd.",l:"verschlucken"},
+ {q:"Welche Technik ist bei Babys verboten?",o:["Oberbauch-Stöße (Heimlich)","Rückenschläge","Brustkorb-Stöße mit 2 Fingern","112 anrufen"],a:0,x:"Bei Babys: Rückenschläge und Brustkorb-Stöße. Nie den Oberbauch-Griff.",l:"baby"},
+ {q:"Wofür steht das F in BE-FAST?",o:["Face – Gesicht","Fieber","Fuß","Fallen"],a:0,x:"Face: Lächeln lassen – hängt ein Mundwinkel?",l:"befast"},
+ {q:"Wie viele BE-FAST-Zeichen reichen für den Notruf?",o:["Ein einziges","Mindestens drei","Alle sechs","Keins – erst abwarten"],a:0,x:"Schon ein Zeichen reicht. Sofort 112 und die Uhrzeit merken.",l:"befast"},
+ {q:"Warum merkst du dir beim Schlaganfall die Uhrzeit?",o:["Die Behandlung hängt davon ab, wann es begann","Für die Versicherung","Damit du pünktlich bist","Ist egal"],a:0,x:"Manche Behandlungen sind nur in den ersten Stunden möglich.",l:"befast"},
+ {q:"Starker Brustschmerz seit 10 Minuten. Was tust du?",o:["Sofort 112","Selbst ins Krankenhaus fahren","Hinlegen und morgen zum Arzt","Sport machen"],a:0,x:"Verdacht auf Herzinfarkt: 112 – nie selbst fahren.",l:"herz"},
+ {q:"Wie lagerst du jemanden mit Verdacht auf Herzinfarkt (bei Bewusstsein)?",o:["Oberkörper hoch","Beine hoch","Bauchlage","Kopf tief"],a:0,x:"Oberkörper hoch, enge Kleidung öffnen, beruhigen.",l:"herz"},
+ {q:"Wie heißt die Nummer für den ärztlichen Bereitschaftsdienst (kein Notfall)?",o:["116 117","112","110","0800 111"],a:0,x:"116 117 – zum Beispiel nachts oder am Wochenende, wenn es nicht lebensbedrohlich ist.",l:"rettungskette"}
+];
+
+/* ---------- Taktgeber (Metronom) ---------- */
+const metro={on:false,bpm:store.get("bpm",110),mode:store.get("mode","nur"),sound:store.get("sound",true),count:0,total:0,t0:0,timer:0,ac:null,pause:0,wake:null,tick:0};
+function beep(acc){if(!metro.sound)return;try{metro.ac=metro.ac||new (window.AudioContext||window.webkitAudioContext)();const ac=metro.ac;if(ac.state==="suspended")ac.resume();
+ const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=acc?1320:880;g.gain.setValueAtTime(.0001,ac.currentTime);g.gain.exponentialRampToValueAtTime(.25,ac.currentTime+.005);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.06);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.07)}catch(e){}}
+function mUpdate(){const b=$("#beat");if(!b)return;const pz=metro.pause>0;b.classList.toggle("pause",pz);
+ $("#bcnt").textContent=pz?Math.ceil(metro.pause):(metro.mode==="3002"?metro.count:metro.total);
+ $("#blab").textContent=!metro.on?"bereit":pz?"2 × beatmen":(metro.mode==="3002"?"von 30":"Drücke");
+ const sec=metro.on?Math.floor((performance.now()-metro.t0)/1000):0;const te=$("#mtime");if(te)te.textContent=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}`;const tt=$("#mtot");if(tt)tt.textContent=metro.total;
+ const sb=$("#mstart");if(sb){sb.textContent=metro.on?"■  Stopp":"▶  Start – Takt geben";sb.classList.toggle("stop",metro.on)}}
+function mHit(){const b=$("#beat");if(b){b.classList.add("hit");setTimeout(()=>b.classList.remove("hit"),90)}try{if(navigator.vibrate)navigator.vibrate(35)}catch(e){}}
+function mStep(){if(!metro.on)return;const iv=60/metro.bpm;
+ if(metro.pause>0){metro.pause-=iv;if(metro.pause<=0){metro.pause=0;metro.count=0}mUpdate();metro.timer=setTimeout(mStep,iv*1000);return}
+ metro.count++;metro.total++;beep(metro.count===1||(metro.mode==="nur"&&metro.total%30===1));mHit();
+ if(metro.mode==="3002"&&metro.count>=30){metro.pause=5}
+ mUpdate();metro.timer=setTimeout(mStep,iv*1000)}
+async function mStart(){metro.on=true;metro.count=0;metro.total=0;metro.pause=0;metro.t0=performance.now();beep(true);clearTimeout(metro.timer);
+ try{if(navigator.wakeLock)metro.wake=await navigator.wakeLock.request("screen")}catch(e){}
+ metro.timer=setTimeout(mStep,60/metro.bpm*1000);clearInterval(metro.tick);metro.tick=setInterval(mUpdate,500);mUpdate()}
+function mStop(){metro.on=false;clearTimeout(metro.timer);clearInterval(metro.tick);try{metro.wake&&metro.wake.release()}catch(e){}metro.wake=null;metro.pause=0;mUpdate()}
+function metroHTML(){return `<div class="metro">
+ <div class="beat" id="beat" role="button" tabindex="0" aria-label="Taktgeber"><div><div class="cnt" id="bcnt">0</div><div class="lab" id="blab">bereit</div></div></div>
+ <button class="mstart" id="mstart">▶  Start – Takt geben</button>
+ <div class="bpm"><span>Tempo</span><input type="range" id="mbpm" min="100" max="120" step="2" value="${metro.bpm}" style="--ac:var(--sos)"><b id="mbpmv">${metro.bpm}</b><span>/min</span></div>
+ <div class="mrow"><button data-mode="nur" class="${metro.mode==="nur"?"on":""}">Nur drücken</button><button data-mode="3002" class="${metro.mode==="3002"?"on":""}">30 : 2 mit Beatmung</button><button id="msnd" class="${metro.sound?"on":""}">${metro.sound?"🔊 Ton an":"🔇 Ton aus"}</button></div>
+ <div class="mstat"><div><b id="mtime">0:00</b>Zeit</div><div><b id="mtot">0</b>Drücke gesamt</div></div>
+ </div>`}
+function metroBind(){$("#mstart").onclick=()=>metro.on?mStop():mStart();$("#beat").onclick=()=>{if(!metro.on)mStart()};
+ $("#mbpm").oninput=e=>{metro.bpm=+e.target.value;$("#mbpmv").textContent=metro.bpm;store.set("bpm",metro.bpm)};
+ document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{metro.mode=b.dataset.mode;store.set("mode",metro.mode);metro.count=0;metro.pause=0;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("on",x===b));mUpdate()});
+ $("#msnd").onclick=e=>{metro.sound=!metro.sound;store.set("sound",metro.sound);e.target.classList.toggle("on",metro.sound);e.target.textContent=metro.sound?"🔊 Ton an":"🔇 Ton aus"};mUpdate()}
+
+/* ---------- Notfall-Ablauf ---------- */
+const NF={
+ start:{k:"NOTFALL",h:"Was ist passiert?",p:"Tippe an, was am besten passt. Bei Lebensgefahr zuerst 112 anrufen – oben der rote Knopf.",grid:[["bew","😶","Person reagiert nicht / bricht zusammen",1],["blut","🩸","Starke Blutung"],["vers","😮‍💨","Verschluckt, bekommt keine Luft"],["schlag","🧠","Schlaganfall-Zeichen"],["brand","🔥","Verbrennung"],["brust","💔","Brustschmerz"],["krampf","⚡","Krampfanfall"],["takt","⏱️","Nur Taktgeber öffnen",2]]},
+ bew:{k:"SCHRITT 1",h:"Bist du sicher?",p:"Achte auf Gefahren: Verkehr, Strom, Feuer, Gas. Bring dich nicht selbst in Gefahr.",b:[["Ja, es ist sicher – weiter","bew2","go"]]},
+ bew2:{k:"SCHRITT 2",h:"Laut ansprechen und an den Schultern rütteln.",p:"„Hallo, hören Sie mich?“",q:"Reagiert die Person?",b:[["Ja, sie reagiert","bewja","yes"],["Nein, keine Reaktion","bew3","no"]],two:1},
+ bewja:{k:"PERSON REAGIERT",h:"Bei der Person bleiben.",ol:["Fragen, was passiert ist und was weh tut.","Bei Bedarf 112 anrufen.","Zudecken, beruhigen, nicht allein lassen.","Verschlechtert sich der Zustand: wieder ansprechen und prüfen."],b:[["Zurück zum Start","start"]]},
+ bew3:{k:"SCHRITT 3",h:"Laut um Hilfe rufen – jetzt 112 anrufen!",ol:["Handy auf Lautsprecher stellen.","Die Leitstelle hilft dir am Telefon.","Andere Helfer: einen Defibrillator (AED) holen lassen."],b:[["112 läuft – weiter","bew4","go"]]},
+ bew4:{k:"SCHRITT 4",h:"Atemwege frei machen und Atmung prüfen.",ol:["Hand auf die Stirn, Kopf nach hinten neigen, Kinn anheben.","Höchstens 10 Sekunden: sehen, hören, fühlen."],q:"Atmet die Person normal?",b:[["Ja, normale Atmung","seite","yes"],["Nein / unsicher / Schnappatmung","cpr","no"]],two:1},
+ seite:{k:"ATMET NORMAL",h:"Stabile Seitenlage",ol:["Nahen Arm angewinkelt nach oben legen.","Fernen Arm über die Brust, Handrücken an die Wange.","Fernes Knie beugen, Person zu dir herüberziehen.","Kopf nach hinten, Mund leicht öffnen.","Zudecken und die Atmung ständig prüfen."],p:"Hört die Atmung auf: Person auf den Rücken drehen und drücken!",b:[["Atmung hat aufgehört → Herzdruckmassage","cpr","no"],["Lektion: Stabile Seitenlage ansehen","#lektion-seitenlage"]]},
+ cpr:{k:"HERZDRUCKMASSAGE",h:"Jetzt fest und schnell drücken!",ol:["Mitte des Brustkorbs, Hände übereinander.","Arme gestreckt, 5–6 cm tief.","Im Takt drücken – Start antippen."],metro:1,p2:"Nicht aufhören, bis der Rettungsdienst übernimmt oder die Person normal atmet. AED da? Einschalten und den Anweisungen folgen – dabei weiter drücken, bis das Gerät „nicht berühren“ sagt.",b:[["AED ist da – was tun?","aed"]]},
+ aed:{k:"DEFIBRILLATOR",h:"AED einschalten und zuhören.",ol:["Oberkörper frei machen.","Elektroden aufkleben wie abgebildet.","Bei Analyse und Schock: niemand berührt die Person.","Danach sofort weiter drücken."],b:[["Zurück zum Taktgeber","cpr","go"]]},
+ blut:{k:"STARKE BLUTUNG",h:"Sofort fest auf die Wunde drücken!",ol:["Wenn möglich Handschuhe anziehen.","Mit Wundauflage, Tuch oder notfalls der Hand fest drücken.","Person hinlegen. 112 anrufen (lassen).","Weiter drücken – blutet es durch: mehr Material drauf, nichts wegnehmen.","Zudecken, beruhigen (Schock!)."],b:[["Person reagiert nicht mehr","bew2","no"],["Lektion: Druckverband","#lektion-druckverband"]]},
+ vers:{k:"VERSCHLUCKT",h:"Kann die Person husten?",b:[["Ja, sie hustet kräftig","versja","yes"],["Nein, kein Husten, keine Luft","vers2","no"],["Es ist ein Baby (unter 1 Jahr)","versbaby"]]},
+ versja:{k:"HUSTET",h:"Zum kräftigen Husten auffordern.",p:"Dabeibleiben. Nicht auf den Rücken klopfen, solange sie gut hustet. Wird der Husten schwach: weiter.",b:[["Husten wird schwach / keine Luft","vers2","no"],["Hat sich gelöst","start","yes"]]},
+ vers2:{k:"KEINE LUFT",h:"Bis zu 5 Rückenschläge",ol:["Oberkörper nach vorne beugen.","Mit dem Handballen kräftig zwischen die Schulterblätter schlagen – bis zu 5 Mal."],b:[["Hat nicht geholfen","vers3","no"],["Hat sich gelöst","versgut","yes"]],two:1},
+ vers3:{k:"KEINE LUFT",h:"Bis zu 5 Oberbauch-Stöße",ol:["Hinter die Person stellen.","Faust zwischen Nabel und Brustbein, andere Hand darüber.","Kräftig nach innen-oben ziehen – bis zu 5 Mal.","Weiter abwechselnd 5 Schläge und 5 Stöße. 112 anrufen!"],b:[["Person wird bewusstlos","vbew","no"],["Hat sich gelöst","versgut","yes"],["Noch nicht gelöst – wieder Rückenschläge","vers2"]]},
+ vbew:{k:"BEWUSSTLOS",h:"Hinlegen, 112, Herzdruckmassage!",p:"Person vorsichtig auf den Boden legen. 112 anrufen (Lautsprecher) und sofort mit der Herzdruckmassage beginnen.",b:[["Zum Taktgeber","cpr","go"]]},
+ versgut:{k:"GELÖST",h:"Gut gemacht!",p:"Nach Oberbauch-Stößen die Person immer ärztlich untersuchen lassen – es können innere Verletzungen entstehen.",b:[["Zurück zum Start","start"]]},
+ versbaby:{k:"BABY",h:"Rückenschläge und Brustkorb-Stöße",ol:["Baby bäuchlings auf den Unterarm, Kopf tief, Kiefer stützen.","Bis zu 5 Schläge zwischen die Schulterblätter.","Auf den Rücken drehen: bis zu 5 Brustkorb-Stöße mit 2 Fingern.","Abwechselnd wiederholen. 112 anrufen!","Niemals Oberbauch-Stöße beim Baby."],b:[["Baby wird bewusstlos","vbew","no"],["Lektion ansehen","#lektion-baby"]]},
+ schlag:{k:"SCHLAGANFALL?",h:"BE-FAST prüfen",ol:["B – Balance: Schwindel, Gangunsicherheit?","E – Augen: plötzliche Sehstörung?","F – Gesicht: hängt ein Mundwinkel beim Lächeln?","A – Arme: sinkt ein Arm ab?","S – Sprache: verwaschen, undeutlich?","T – Zeit: Ein Zeichen reicht → 112!"],clock:1,p2:"Nichts essen oder trinken lassen. Oberkörper leicht erhöht, beruhigen. Bewusstlos: Atmung prüfen.",b:[["Person reagiert nicht mehr","bew2","no"]]},
+ brand:{k:"VERBRENNUNG",h:"Ursache stoppen, dann kühlen.",ol:["Flammen löschen, Hitzequelle weg, Strom aus.","Mit kühlem Leitungswasser kühlen – kein Eis.","Große Fläche oder Kind: nur die Wunde kühlen, Körper warm halten, 112.","Locker und keimfrei abdecken. Keine Hausmittel, Blasen nicht öffnen."],b:[["Kleidung brennt!","brennt","no"],["Lektion: Kühlen","#lektion-kuehlen"]]},
+ brennt:{k:"KLEIDUNG BRENNT",h:"Stopp – hinlegen – wälzen!",ol:["Person darf nicht rennen.","Auf den Boden legen, Gesicht schützen, rollen.","Mit Decke oder Jacke ersticken oder mit Wasser löschen.","Danach kühlen und 112."],b:[["Zurück","brand"]]},
+ brust:{k:"BRUSTSCHMERZ",h:"Verdacht auf Herzinfarkt: 112!",ol:["Sofort 112 anrufen – nicht selbst fahren.","Oberkörper hoch lagern, enge Kleidung öffnen.","Beruhigen, nicht allein lassen.","Medikamente nur nach Rücksprache mit der Leitstelle."],b:[["Person reagiert nicht mehr","bew2","no"]]},
+ krampf:{k:"KRAMPFANFALL",h:"Schützen, nicht festhalten.",ol:["Gegenstände wegräumen, Kopf polstern.","Nicht festhalten, nichts in den Mund.","Auf die Uhr schauen: Dauer merken.","Danach: Atmung prüfen, stabile Seitenlage.","Länger als 5 Minuten, wiederholt oder erster Anfall: 112."],clock:1,b:[["Anfall vorbei – Atmung prüfen","bew4","go"]]}
+};
+let nfNode="start",nfHist=[],nfClock=null;
+function nfGo(n){if(n[0]==="#"){go(n);return}if(n==="takt"){go("#takt");return}if(n!==nfNode)nfHist.push(nfNode);if(n==="start")nfHist=[];nfNode=n;if(n!=="cpr"&&n!=="aed")mStop();render()}
+window.nfGo=nfGo;
+window.nfBack=()=>{const n=nfHist.pop()||"start";nfNode=n;if(n!=="cpr")mStop();render()};
+window.nfClockSet=()=>{const d=new Date();nfClock=d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});store.set("nfclock",nfClock);render()};
+function callBar(){return `<div class="nfbar"><a class="call" href="tel:112"><span>112</span> anrufen</a><button class="nfexit" onclick="go('#start')">✕ Schließen</button></div>`}
+function viewNotfall(){const n=NF[nfNode]||NF.start;let h=`<div class="nf" style="--ac:var(--sos)">${callBar()}`;
+ h+=`<div class="warn"><div class="wi">!</div><div><b>Im Notfall immer zuerst 112.</b> Diese Anleitung ersetzt keinen Erste-Hilfe-Kurs. Folge den Anweisungen der Leitstelle.</div></div>`;
+ if(nfNode!=="start")h+=`<div class="crumbs"><button onclick="nfBack()">← zurück</button> · <button onclick="nfGo('start')">Neu beginnen</button></div>`;
+ h+=`<div class="nfcard"><div class="k">${esc(n.k)}</div><h2>${esc(n.h)}</h2>`;
+ if(n.p)h+=`<p>${esc(n.p)}</p>`;if(n.ol)h+=`<ol>${n.ol.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`;
+ if(n.clock)h+=`<div class="nfbtns"><button onclick="nfClockSet()">⏱️ ${nfClock?`Beginn notiert: ${esc(nfClock)} Uhr – neu setzen`:"Uhrzeit jetzt merken"}</button></div>`;
+ if(n.metro)h+=`<div style="margin-top:14px">${metroHTML()}</div>`;
+ if(n.p2)h+=`<p style="margin-top:12px;font-size:15px;color:var(--mut)">${esc(n.p2)}</p>`;
+ if(n.q)h+=`<p style="margin-top:12px;font-weight:800;font-size:18px">${esc(n.q)}</p>`;
+ if(n.grid)h+=`<div class="nfgrid">${n.grid.map(([id,ic,lab,m])=>`<button class="${m===1?"main":m===2?"wide":""}" onclick="nfGo('${id}')"><i>${ic}</i><b>${esc(lab)}</b></button>`).join("")}</div>`;
+ if(n.b)h+=`<div class="nfbtns${n.two?" two":""}">${n.b.map(([lab,to,cl])=>`<button class="${cl||""}" onclick="nfGo('${to}')">${esc(lab)}</button>`).join("")}</div>`;
+ h+=`</div></div>`;return h}
+function viewTakt(){return `<div class="nf">${callBar()}<div class="warn"><div class="wi">!</div><div><b>Zuerst 112 anrufen</b> (Lautsprecher). Der Taktgeber hilft beim richtigen Tempo – auch zum Üben an einem Kissen.</div></div>
+ <div class="nfcard"><div class="k">TAKTGEBER</div><h2>Herzdruckmassage im richtigen Tempo</h2><p>100 bis 120 Mal pro Minute · 5–6 cm tief · Mitte des Brustkorbs.</p>${metroHTML()}
+ <ul class="tip2" style="margin-top:14px"><li><b>Nur drücken:</b> durchgehend – richtig, wenn du Beatmen nicht gelernt hast.</li><li><b>30 : 2:</b> nach 30 Drücken zeigt der Kreis 5 Sekunden „2 × beatmen“.</li><li>Das Display bleibt an, solange der Taktgeber läuft (wenn dein Gerät das erlaubt).</li></ul></div></div>`}
+
+/* ---------- Ansichten ---------- */
+const warnBox=`<div class="warn"><div class="wi">!</div><div><b>Ersetzt keinen Erste-Hilfe-Kurs.</b> Im Notfall immer zuerst <b>112</b> anrufen. Frische dein Wissen regelmäßig in einem Kurs auf – zum Beispiel bei einer Hilfsorganisation.</div></div>`;
+function areaProg(id){const s=seen(),ls=L.filter(l=>l.a===id);return[ls.filter(l=>s[l.id]).length,ls.length]}
+function viewHome(){const s=seen(),done=L.filter(l=>s[l.id]).length,best=store.get("best",null);
+ return warnBox+`<button class="sosbig" onclick="go('#notfall')"><div class="ring">SOS</div><div><b>NOTFALL</b><small>Schritt-für-Schritt-Anleitung und Taktgeber für die Herzdruckmassage</small></div></button>
+ <div class="hero"><div class="kicker mono">AUFFRISCHEN IN 5 MINUTEN</div><h1>Dein Erste-Hilfe-Kurs ist lange her? Hier frischst du ihn auf.</h1><p>${L.length} kurze Lektionen mit Animation, ein Quiz und ein Taktgeber. Fortschritt: ${done} von ${L.length} gesehen.</p><div class="prog"><i style="width:${Math.round(done/L.length*100)}%"></i></div></div>
+ <div class="bento">${AREAS.map(a=>{const[d,n]=areaProg(a.id);return `<button class="tile" style="--ac:var(--${a.c})" onclick="go('#bereich-${a.id}')"><div class="ico">${a.icon}</div><div class="tag mono">BEREICH</div><h3>${esc(a.name)}</h3><p>${esc(a.desc)}</p><div class="bar"><span class="t"><i style="width:${n?d/n*100:0}%"></i></span>${d}/${n}</div></button>`}).join("")}
+ <button class="tile" style="--ac:var(--green)" onclick="go('#quiz')"><div class="ico">🎯</div><div class="tag mono">QUIZ</div><h3>Teste dein Wissen</h3><p>10 zufällige Fragen aus ${Q.length+6} – mit Bildern und Rechenaufgaben.</p><div class="bar">${best!=null?`Bestwert: ${best}/10`:"Noch kein Durchgang"}</div></button>
+ <button class="tile" style="--ac:var(--sos)" onclick="go('#takt')"><div class="ico">⏱️</div><div class="tag mono">TAKTGEBER</div><h3>Drück-Tempo üben</h3><p>100–120 pro Minute mit Ton und Blinken. Zum Üben an einem Kissen.</p><div class="bar">${metro.bpm} pro Minute</div></button>
+ </div>`}
+function viewArea(aid){const a=area(aid);if(!a)return viewHome();const s=seen(),ls=L.filter(l=>l.a===aid);
+ return `<div style="--ac:var(--${a.c})"><button class="back" onclick="go('#start')">← Startseite</button>
+ <div class="ahead"><div class="ico">${a.icon}</div><h2>${esc(a.name)}</h2><p>${esc(a.desc)}</p></div>
+ <div class="list">${ls.map((l,i)=>`<button class="lcard ${s[l.id]?"seen":""}" onclick="go('#lektion-${l.id}')"><div><div class="n mono">LEKTION ${i+1}</div><h4>${esc(l.title)}</h4><p>${esc(l.sub)}</p></div><div class="chk">${s[l.id]?"✓":i+1}</div></button>`).join("")}</div></div>`}
+function viewLesson(id){const l=lesson(id);if(!l)return viewHome();const a=area(l.a);markSeen(id);const i=L.indexOf(l),prev=L[i-1],next=L[i+1],ls=L.filter(x=>x.a===l.a);
+ return `<div style="--ac:var(--${a.c})"><button class="back" onclick="go('#bereich-${a.id}')">← ${esc(a.name)}</button>
+ <div class="lh"><div class="n mono">${esc(a.name.toUpperCase())} · LEKTION ${ls.indexOf(l)+1}</div><h2>${esc(l.title)}</h2><p>${esc(l.sub)}</p></div>
+ <div class="player"><div class="stage" id="svg"></div><div class="ctrl">
+  <div class="row"><button class="pbtn main" id="pp" aria-label="Abspielen/Pause">❚❚</button><button class="pbtn" id="rs" aria-label="Neustart">↺</button><input type="range" id="rng" min="0" max="1000" value="0" aria-label="Spulen"><div class="speeds">${[.5,1,2].map(v=>`<button class="pbtn" data-s="${v}">${v===.5?"½":v}×</button>`).join("")}</div></div>
+  <div class="steps">${l.steps.map((_,k)=>`<button aria-label="Schritt ${k+1}">${k+1}</button>`).join("")}</div>
+ </div></div>
+ <div class="stxt"><div class="k mono" id="sk">SCHRITT 1 / ${l.steps.length}</div><p id="st">${esc(l.steps[0])}</p></div>
+ <div class="merk"><small class="mono">MERKSATZ</small>${esc(l.merk)}</div>
+ <div class="info">
+  <div class="ibox" style="--c:var(--blue)"><b class="mono">WAS IST DAS?</b><p>${esc(l.info.was)}</p></div>
+  <div class="ibox" style="--c:var(--green)"><b class="mono">SO GEHT’S</b><p>${esc(l.info.so)}</p></div>
+  <div class="ibox" style="--c:var(--gold)"><b class="mono">WAS BEDEUTET ES?</b><p>${esc(l.info.bed)}</p></div>
+  <div class="ibox" style="--c:var(--red)"><b class="mono">TIPP</b><p>${esc(l.info.tipp)}</p></div>
+ </div>
+ <div class="nav2"><button ${prev?`onclick="go('#lektion-${prev.id}')"`:"disabled"}><small>← zurück</small>${prev?esc(prev.title):"–"}</button><button class="r" ${next?`onclick="go('#lektion-${next.id}')"`:"disabled"}><small>weiter →</small>${next?esc(next.title):"–"}</button></div>
+ <div class="warn" style="margin-top:16px"><div class="wi">!</div><div>Diese Lektion ersetzt keinen Erste-Hilfe-Kurs. Im Notfall zuerst <b>112</b>.</div></div></div>`}
+
+/* Player */
+let player=null;
+function stopPlayer(){if(player){cancelAnimationFrame(player.raf);player=null}}
+function startPlayer(les){stopPlayer();const n=les.steps.length,total=n*D;
+ const pl={les,t:0,playing:true,speed:store.get("speed",1),last:performance.now(),step:-1,total,raf:0};player=pl;
+ const svg=$("#svg"),rng=$("#rng"),pbtn=$("#pp");
+ function setStep(i){if(i===pl.step)return;pl.step=i;$("#sk").textContent=`SCHRITT ${i+1} / ${n}`;$("#st").textContent=les.steps[i];
+  document.querySelectorAll(".steps button").forEach((b,k)=>{b.classList.toggle("on",k===i);b.classList.toggle("done",k<i)})}
+ function frame(now){if(player!==pl)return;const dt=Math.min(.1,(now-pl.last)/1000);pl.last=now;
+  if(pl.playing){pl.t+=dt*pl.speed;if(pl.t>=total){pl.t=total;pl.playing=false;pbtn.textContent="▶"}}
+  const sh=Math.min(pl.t,total-.001);svg.innerHTML=svgWrap(renderScene(les.els,pl.t));rng.value=Math.round(sh/total*1000);
+  setStep(Math.min(n-1,Math.floor(sh/D)));pl.raf=requestAnimationFrame(frame)}
+ pbtn.onclick=()=>{if(pl.t>=total)pl.t=0;pl.playing=!pl.playing;pbtn.textContent=pl.playing?"❚❚":"▶"};
+ $("#rs").onclick=()=>{pl.t=0;pl.playing=true;pbtn.textContent="❚❚"};
+ rng.oninput=()=>{pl.t=rng.value/1000*total};
+ document.querySelectorAll(".speeds .pbtn").forEach(b=>{b.classList.toggle("on",+b.dataset.s===pl.speed);b.onclick=()=>{pl.speed=+b.dataset.s;store.set("speed",pl.speed);document.querySelectorAll(".speeds .pbtn").forEach(x=>x.classList.toggle("on",x===b))}});
+ document.querySelectorAll(".steps button").forEach((b,k)=>b.onclick=()=>{pl.t=k*D+.01;pl.playing=true;pbtn.textContent="❚❚"});
+ pbtn.textContent="❚❚";pl.raf=requestAnimationFrame(frame)}
+
+/* Quiz */
+let quiz=null;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function picQ(){const l=L[Math.floor(Math.random()*L.length)],wrong=shuffle(L.filter(x=>x.id!==l.id)).slice(0,3);return{q:"Bilderfrage: Zu welcher Lektion gehört dieses Bild?",img:l.id,o:[l.title,...wrong.map(w=>w.title)],a:0,x:`Das Bild zeigt den letzten Schritt der Lektion „${l.title}“. Merksatz: ${l.merk}`,l:l.id}}
+function newQuiz(){const base=shuffle(Q).slice(0,8),pics=[picQ(),picQ()];const qs=shuffle([...base,...pics]).map(q=>{const idx=shuffle(q.o.map((_,i)=>i));return Object.assign({},q,{o:idx.map(i=>q.o[i]),a:idx.indexOf(q.a)})});quiz={qs,i:0,score:0,answered:false,pick:-1,wrong:[]}}
+window.qAns=k=>{const z=quiz;if(!z||z.answered)return;z.answered=true;z.pick=k;const q=z.qs[z.i];if(k===q.a)z.score++;else z.wrong.push(q.l);render()};
+window.qNext=()=>{const z=quiz;z.i++;z.answered=false;z.pick=-1;if(z.i>=z.qs.length){const b=store.get("best",null);if(b==null||z.score>b)store.set("best",z.score)}render()};
+window.qNew=()=>{newQuiz();render()};
+function viewQuiz(){if(!quiz)newQuiz();const z=quiz,n=z.qs.length;let h=`<div style="--ac:var(--green)"><button class="back" onclick="go('#start')">← Startseite</button>`;
+ if(z.i>=n){const best=store.get("best",0),rep=[...new Set(z.wrong)].map(lesson).filter(Boolean);
+  return h+`<div class="qcard"><div class="qtop mono"><span>ERGEBNIS</span><span>Bestwert ${best}/10</span></div><div class="score mono">${z.score} / ${n}</div><p>${z.score>=9?"Sehr gut! Du bist fit für den Ernstfall.":z.score>=6?"Gut – ein paar Dinge kannst du noch auffrischen.":"Schau dir die Lektionen unten noch einmal an."}</p>
+  ${rep.length?`<b style="font-size:13px">Zum Wiederholen:</b><ul class="rep">${rep.map(l=>`<li><button onclick="go('#lektion-${l.id}')">↻ ${esc(l.title)}</button></li>`).join("")}</ul>`:""}
+  <div class="qbtns"><button class="main" onclick="qNew()">Neuer Durchgang</button><button onclick="go('#start')">Zur Startseite</button></div></div></div>`}
+ const q=z.qs[z.i];let img="";if(q.img){const l=lesson(q.img);img=`<div class="qimg">${svgWrap(renderScene(l.els,l.steps.length*D-.01))}</div>`}
+ h+=`<div class="qcard"><div class="qtop mono"><span>FRAGE ${z.i+1} / ${n}</span><span>${z.score} richtig</span></div><h3>${esc(q.q)}</h3>${img}<div class="opts">${q.o.map((o,k)=>`<button class="opt ${z.answered?(k===q.a?"ok":k===z.pick?"no":""):""}" onclick="qAns(${k})" ${z.answered?"disabled":""}>${esc(o)}</button>`).join("")}</div>`;
+ if(z.answered){const ok=z.pick===q.a,l=lesson(q.l);h+=`<div class="fb"><b class="${ok?"ok":"no"}">${ok?"✓ Richtig!":"✗ Leider falsch."}</b> ${esc(q.x)}</div><div class="qbtns"><button class="main" onclick="qNext()">${z.i+1<n?"Nächste Frage →":"Ergebnis ansehen"}</button>${l?`<button onclick="go('#lektion-${l.id}')">Lektion: ${esc(l.title)}</button>`:""}</div>`}
+ return h+`</div></div>`}
+
+/* Suche */
+function searchHits(qs){const s=qs.trim().toLowerCase();if(!s)return L;return L.filter(l=>(l.title+" "+l.sub+" "+l.steps.join(" ")+" "+l.merk).toLowerCase().includes(s))}
+function viewSearch(){return `<button class="back" onclick="go('#start')">← Startseite</button><input class="msearch" id="msq" placeholder="Suchen, z. B. Blutung, AED, Baby …" autocomplete="off"><div class="list" id="mres"></div>`}
+function fillSearch(el,qs){const s=seen();el.innerHTML=searchHits(qs).map(l=>{const a=area(l.a);return `<button class="lcard ${s[l.id]?"seen":""}" style="--ac:var(--${a.c})" onclick="go('#lektion-${l.id}')"><div><div class="n mono">${esc(a.name.toUpperCase())}</div><h4>${esc(l.title)}</h4><p>${esc(l.sub)}</p></div><div class="chk">${s[l.id]?"✓":""}</div></button>`}).join("")||`<p style="color:var(--mut)">Nichts gefunden.</p>`}
+
+/* Seitenleiste (PC) */
+function renderSide(cur){const s=seen(),q=($("#sq")||{}).value||"";const hits=searchHits(q);
+ let h=`<div class="mono" style="font-size:11px;letter-spacing:.14em;color:var(--mut)">INHALT</div><input id="sq" placeholder="Suchen …" value="${esc(q)}" autocomplete="off">
+ <button class="si" onclick="go('#notfall')" style="color:var(--red);font-weight:700">🆘 Notfall-Anleitung</button><button class="si" onclick="go('#takt')">⏱️ Taktgeber</button><button class="si ${cur==="quiz"?"on":""}" onclick="go('#quiz')">🎯 Quiz</button>`;
+ AREAS.forEach(a=>{const ls=hits.filter(l=>l.a===a.id);if(!ls.length)return;h+=`<div class="sg mono" style="color:var(--${a.c})">${esc(a.name.toUpperCase())}</div>`+ls.map(l=>`<button class="si ${cur===l.id?"on":""}" onclick="go('#lektion-${l.id}')">${esc(l.title)}<span class="d">${s[l.id]?"✓":""}</span></button>`).join("")});
+ const side=$("#side");side.innerHTML=h;const inp=$("#sq");inp.oninput=()=>{const pos=inp.selectionStart;renderSide(cur);const n=$("#sq");n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}
+
+/* Router */
+let curRoute="";
+function render(){const h=location.hash||"#start";const m=h.slice(1);const v=$("#view");let cur="";
+ if(m.startsWith("bereich-"))v.innerHTML=viewArea(m.slice(8));
+ else if(m.startsWith("lektion-")){cur=m.slice(8);v.innerHTML=viewLesson(cur)}
+ else if(m==="quiz"){cur="quiz";v.innerHTML=viewQuiz()}
+ else if(m==="notfall"){v.innerHTML=viewNotfall();if(NF[nfNode]&&NF[nfNode].metro)metroBind()}
+ else if(m==="takt"){v.innerHTML=viewTakt();metroBind()}
+ else if(m==="suche"){v.innerHTML=viewSearch();const i=$("#msq"),r=$("#mres");fillSearch(r,"");i.oninput=()=>fillSearch(r,i.value);i.focus()}
+ else v.innerHTML=viewHome();
+ renderSide(cur);
+ if(m.startsWith("lektion-")){const l=lesson(cur);if(l)startPlayer(l)}}
+function route(){stopPlayer();const h=location.hash||"#start";if(h!=="#notfall"&&h!=="#takt")mStop();if(h==="#notfall"&&curRoute!=="#notfall"){nfNode="start";nfHist=[]}if(h==="#quiz"&&curRoute!=="#quiz"&&quiz&&quiz.i>=quiz.qs.length)quiz=null;curRoute=h;render();window.scrollTo(0,0)}
+window.addEventListener("hashchange",route);
+nfClock=null;
+route();
+if("serviceWorker"in navigator&&location.protocol==="https:"&&/kompassapps\.de$/.test(location.host)){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+}
+</script>
+</body>
+</html>
