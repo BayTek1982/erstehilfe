@@ -5,7 +5,7 @@ Zuletzt bearbeitet: 3. Dezember 2026
 - App (eine Datei `index.html`): 6 Bereiche, 22 Lektionen mit Animation (Schritte, Merksatz, 4 Infoboxen), Quiz (46 Fragen + Bilderfragen, 10 pro Durchgang), Notfall-Knopf mit Ja/Nein-Ablauf (bewusstlos, Blutung, Verschlucken, Schlaganfall, Verbrennung, Brustschmerz, Krampfanfall), Taktgeber 100–120/min (Ton, Blinken, Vibration, „Nur drücken“ oder 30:2, Display bleibt an).
 - Getestet in Handygröße (390 px), Dunkel und Hell, PC mit Seitenleiste: keine Fehler, kein seitliches Scrollen.
 - Als Artefakt veröffentlicht.
-- Webseiten-Dateien vorbereitet: manifest.json, Symbole, sw.js, CNAME (erstehilfe.kompassapps.de).
+- Webseiten-Dateien (manifest.json, Symbole, sw.js, CNAME) in Repo BayTek1982/erstehilfe hochgeladen (Branch main).
 
 ## Entschieden (mit Grund)
 - Reihenfolge nach ERC 2025: keine Reaktion → sofort 112 (Lautsprecher), danach Atmung prüfen.
@@ -15,12 +15,12 @@ Zuletzt bearbeitet: 3. Dezember 2026
 - Shorts/Reels: von Tekin zurückgestellt.
 
 ## Offen / als Nächstes
-1. Nach „erledigt“ von Tekin: Repo BayTek1982/erstehilfe befüllen, pushen, GitHub Pages + HTTPS prüfen.
+1. GitHub Pages: Tekin schaltet es in den Einstellungen ein (Claude hat dort keinen Zugriff), danach „HTTPS erzwingen“. Danach erstehilfe.kompassapps.de am Handy öffnen und prüfen (aus der Cloud nicht erreichbar, daher ungeprüft).
 2. Inhalte gegen die GRC-Kurzfassung 2025 und die gemeinsamen Lehraussagen der Hilfsorganisationen (Abstimmung ab Februar 2026) prüfen – die Dokumente waren aus der Cloud-Sitzung nicht abrufbar (ungeprüft: Kinder-Wiederbelebung 15:2, Kühldauer).
 3. Später auf Wunsch: Shorts/Reels (nur am PC mit Video-Werkstatt), Vorlese-Stimme.
 
 ## Warten auf Tekin
-- GitHub-Repo „erstehilfe“ anlegen und DNS-Eintrag bei INWX, dann „erledigt“ melden.
+- GitHub Pages einschalten und HTTPS erzwingen (Anleitung im Chat vom 03.12.2026).
 
 ## Verbrauch bisher
 - 03.12.2026 · Plan, App, Test, Webseiten-Dateien · Opus, hoch · geschätzt 15–25 % des 5-Stunden-Fensters (nicht gemessen)
